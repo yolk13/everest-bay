@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { initDatabase, getDb } = require('./db/init');
@@ -18,6 +18,10 @@ async function seed() {
         const hashedPassword = bcrypt.hashSync(adminPassword, 12);
         db.run(`INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?)`,
             [adminUsername, adminEmail, hashedPassword, 'admin']);
+    } else if (process.env.ADMIN_PASSWORD) {
+        db.run("UPDATE users SET password_hash = ?, role = 'admin' WHERE id = ?",
+            [bcrypt.hashSync(process.env.ADMIN_PASSWORD, 12), existing.id]);
+        console.log('Admin password reset for ' + adminUsername + ' from ADMIN_PASSWORD');
     }
 
     const menuItems = [

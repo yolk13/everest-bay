@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -37,7 +37,8 @@ if (canonicalHost) {
         if (req.method !== 'GET' && req.method !== 'HEAD') return next();
         const host = (req.get('host') || '').split(':')[0].toLowerCase();
         const forwardedProto = (req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
-        if (host !== canonicalHost || forwardedProto === 'http') {
+        const isSecure = req.secure || forwardedProto === 'https';
+        if (host !== canonicalHost || (IS_PRODUCTION && !isSecure)) {
             return res.redirect(301, `https://${canonicalHost}${req.originalUrl}`);
         }
         next();
