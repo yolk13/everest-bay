@@ -1,0 +1,7 @@
+---
+deployment:
+  tasks:
+    - /bin/mkdir -p /home/everestb/everest-bay
+    - /usr/bin/rsync -a --exclude='.git' --exclude='.env' --exclude='node_modules' --exclude='everest-bay.db' --exclude='everest-bay.db.tmp' --exclude='sessions' --exclude='public/uploads' --exclude='tmp' --exclude='.htaccess' ./ /home/everestb/everest-bay/
+    - /bin/mkdir -p /home/everestb/everest-bay/tmp
+    - /bin/touch /home/everestb/everest-bay/tmp/restart.txt
