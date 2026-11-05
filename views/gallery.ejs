@@ -1,0 +1,118 @@
+<%- include('partials/header', { title: 'WALL OF FLAME | Everest Bay Wok & Grill — Jurien Bay' }) %>
+<%- include('partials/navbar', { currentPage: 'gallery' }) %>
+
+<main class="max-w-7xl mx-auto px-4 md:px-gutter py-10 md:py-16">
+  <!-- Header Title -->
+  <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-border-width border-border-dark pb-8">
+    <div>
+      <div class="inline-block bg-flame-red text-white font-label-bold text-xs uppercase px-3 py-1 mb-3 border-2 border-border-dark neo-shadow-sm">
+        VISUAL CHRONICLES
+      </div>
+      <h1 class="font-headline text-4xl sm:text-6xl uppercase text-primary leading-none">
+        WALL OF <span class="text-flame-red">FLAME</span>
+      </h1>
+      <p class="font-body-md text-base sm:text-lg text-on-surface-variant max-w-xl mt-3">
+        Raw moments from behind the line. Dragon-breath woks, sizzling grill skewers, and coastal Jurien Bay dining.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <span class="bg-surface-muted text-primary font-label-bold text-xs uppercase px-3.5 py-2 border-2 border-border-dark neo-shadow-sm">
+        #JURIENBAYEATS
+      </span>
+      <span class="bg-primary text-white font-label-bold text-xs uppercase px-3.5 py-2 border-2 border-border-dark neo-shadow-sm">
+        @EVERESTBAY
+      </span>
+    </div>
+  </div>
+
+  <!-- Gallery Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% if (items.length === 0) { %>
+      <div class="col-span-full bg-surface border-border-width border-border-dark p-12 neo-shadow text-center">
+        <span class="material-symbols-outlined text-6xl text-flame-red mb-3">local_fire_department</span>
+        <h3 class="font-headline text-3xl uppercase mb-2 text-primary">CAPTURE THE HEAT</h3>
+        <p class="font-body-md text-base text-on-surface-variant max-w-md mx-auto">
+          Tag your dishes with <strong class="text-primary">#JURIENBAYEATS</strong> on Instagram for a chance to be featured on our Wall of Flame!
+        </p>
+      </div>
+    <% } %>
+
+    <% items.forEach(function(item) { %>
+    <div class="gallery-card bg-surface brutalist-border neo-shadow overflow-hidden group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0px_0px_#111215] transition-all cursor-pointer" onclick="openLightbox('<%= item.image_url || '' %>', '<%= (item.title || 'Everest Bay').replace(/'/g, "\\'") %>', '<%= (item.caption || '').replace(/'/g, "\\'") %>')">
+      <!-- Image Container -->
+      <div class="aspect-square overflow-hidden bg-surface-container-high relative">
+        <% if (item.image_url) { %>
+          <img src="<%= item.image_url %>" alt="<%= item.title || 'Everest Bay Gallery' %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+        <% } else { %>
+          <div class="w-full h-full flex flex-col items-center justify-center text-primary p-6 text-center bg-gradient-to-br from-surface-container-highest to-surface-dim">
+            <span class="material-symbols-outlined text-6xl text-flame-red mb-2">local_fire_department</span>
+            <span class="font-headline text-2xl uppercase tracking-wider"><%= item.title || 'Wok Action' %></span>
+          </div>
+        <% } %>
+        
+        <div class="absolute inset-0 bg-primary/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <span class="bg-surface text-primary border-2 border-border-dark font-label-bold text-xs uppercase px-3 py-1.5 neo-shadow-sm flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">fullscreen</span> View Full
+          </span>
+        </div>
+      </div>
+
+      <!-- Caption Box -->
+      <div class="p-5 border-t-border-width border-border-dark bg-surface">
+        <h3 class="font-headline text-xl uppercase text-primary leading-tight"><%= item.title || 'Everest Bay Moment' %></h3>
+        <% if (item.caption) { %>
+          <p class="font-body-md text-xs sm:text-sm text-on-surface-variant mt-1.5 line-clamp-2"><%= item.caption %></p>
+        <% } %>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</main>
+
+<!-- Lightbox Modal -->
+<div id="lightboxModal" class="fixed inset-0 z-[9999] hidden bg-black/85 flex items-center justify-center p-4" onclick="closeLightbox()" role="dialog" aria-modal="true">
+  <div class="bg-surface border-4 border-border-dark neo-shadow-lg w-full max-w-3xl overflow-hidden relative" onclick="event.stopPropagation()">
+    <button onclick="closeLightbox()" aria-label="Close" class="absolute top-4 right-4 z-10 p-2 bg-surface border-2 border-border-dark font-label-bold text-lg leading-none cursor-pointer neo-active">
+      &times;
+    </button>
+    <div id="lightboxImageContainer" class="w-full max-h-[70vh] bg-primary flex items-center justify-center overflow-hidden"></div>
+    <div class="p-6 bg-surface border-t-3 border-border-dark">
+      <h2 id="lightboxTitle" class="font-headline text-2xl sm:text-3xl uppercase text-primary mb-1"></h2>
+      <p id="lightboxCaption" class="font-body-md text-sm text-on-surface-variant"></p>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+function openLightbox(url, title, caption) {
+  const modal = document.getElementById('lightboxModal');
+  const imgContainer = document.getElementById('lightboxImageContainer');
+  const titleEl = document.getElementById('lightboxTitle');
+  const capEl = document.getElementById('lightboxCaption');
+
+  if (url) {
+    imgContainer.innerHTML = `<img src="${url}" alt="${title}" class="max-h-[70vh] w-auto max-w-full object-contain mx-auto"/>`;
+  } else {
+    imgContainer.innerHTML = `<div class="p-16 text-center text-white"><span class="material-symbols-outlined text-7xl text-flame-red mb-2">local_fire_department</span><p class="font-headline text-3xl uppercase">${title}</p></div>`;
+  }
+
+  titleEl.textContent = title;
+  capEl.textContent = caption || '';
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  const modal = document.getElementById('lightboxModal');
+  if (modal) modal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
+});
+</script>

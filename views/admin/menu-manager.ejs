@@ -1,0 +1,155 @@
+<%- include('../partials/admin-header') %>
+<main class="max-w-7xl mx-auto px-gutter py-margin">
+<div class="flex justify-between items-center mb-8">
+<h1 class="font-headline-xl text-headline-xl text-primary">MENU MANAGER</h1>
+<a href="/admin/dashboard" class="bg-primary text-white px-6 py-3 font-label-bold border-border-width border-primary neo-shadow">BACK TO DASHBOARD</a>
+</div>
+
+<div class="bg-white border-border-width border-primary p-6 neo-shadow mb-8">
+<h2 class="font-headline-md text-headline-md mb-6 uppercase">Add New Item</h2>
+<% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+<div class="bg-error text-white p-4 mb-4 border-2 border-primary font-label-bold text-sm"><% errors.forEach(function(e) { %><p><%= e %></p><% }) %></div>
+<% } %>
+<form action="/admin/menu/create" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Title</label><input name="title" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Price</label><input name="price" type="number" step="0.01" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Meal Type</label><select name="meal_type" class="border-2 border-primary p-3 font-label-bold"><option value="breakfast">Breakfast</option><option value="main">Main Menu</option></select></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Sort Order</label><input name="sort_order" type="number" value="0" class="border-2 border-primary p-3 font-label-bold"/></div>
+<div class="md:col-span-2 flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Photo</label><input name="image" type="file" accept="image/*" class="border-2 border-primary p-3 font-label-bold"/></div>
+<div class="md:col-span-2 flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Description</label><textarea name="description" rows="2" class="border-2 border-primary p-3 font-label-bold"></textarea></div>
+<div class="md:col-span-2 flex gap-6">
+<label class="flex items-center gap-2"><input name="is_best_seller" type="checkbox" value="1" class="w-5 h-5"/> <span class="font-label-bold">Best Seller</span></label>
+<label class="flex items-center gap-2"><input name="is_available" type="checkbox" value="1" checked class="w-5 h-5"/> <span class="font-label-bold">Available</span></label>
+</div>
+<div class="md:col-span-2">
+<button type="submit" class="bg-primary text-white px-8 py-4 font-headline-md border-2 border-black neo-shadow">ADD ITEM</button>
+</div>
+</form>
+</div>
+
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-headline-lg text-headline-lg uppercase">Current Menu Items</h2>
+<a href="/admin/export/menu" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-black bg-secondary-container text-white">EXPORT CSV</a>
+</div>
+<div class="mb-4">
+<input type="text" id="menuSearch" placeholder="Search by title..." class="border-2 border-primary p-3 font-label-bold w-full md:w-1/3" oninput="filterMenu()"/>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-border-width border-primary bg-white">
+<thead class="bg-primary text-white">
+<tr class="font-label-bold">
+<th class="p-3 text-left">ID</th>
+<th class="p-3 text-left">Photo</th>
+<th class="p-3 text-left">Title</th>
+<th class="p-3 text-left">Price</th>
+<th class="p-3 text-left">Meal</th>
+<th class="p-3 text-left">Status</th>
+<th class="p-3 text-left">Actions</th>
+</tr>
+</thead>
+<tbody>
+<% items.forEach(function(item) { %>
+<tr class="border-t-border-width border-primary" id="row-<%= item.id %>">
+<td class="p-3 font-label-bold"><%= item.id %></td>
+<td class="p-3">
+<% if (item.image_url) { %>
+<img src="<%= item.image_url %>" alt="<%= item.title %>" class="w-16 h-16 object-cover border-2 border-primary"/>
+<% } else { %>
+<div class="w-16 h-16 bg-surface-container-highest border-2 border-primary flex items-center justify-center text-xs font-label-bold">NO IMG</div>
+<% } %>
+</td>
+<td class="p-3"><%= item.title %></td>
+<td class="p-3">$<%= item.price.toFixed(2) %></td>
+<td class="p-3 uppercase"><%= item.meal_type === 'main' ? 'Main Menu' : 'Breakfast' %></td>
+<td class="p-3"><% if (item.is_available) { %><span class="bg-[#22c55e] text-white px-2 py-1 font-label-bold text-xs">ACTIVE</span><% } else { %><span class="bg-chilly-red text-white px-2 py-1 font-label-bold text-xs">HIDDEN</span><% } %></td>
+<td class="p-3 flex gap-2">
+<button onclick="openEdit(<%= item.id %>)" class="bg-primary text-white px-3 py-1 font-label-bold text-xs border-2 border-black">EDIT</button>
+<form action="/admin/menu/delete/<%= item.id %>" method="POST" onsubmit="return confirm('Delete this item?')">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<button type="submit" class="bg-chilly-red text-white px-3 py-1 font-label-bold text-xs border-2 border-black">DELETE</button>
+</form>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+</div>
+<% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+<div class="flex justify-center gap-2 mt-8">
+<% for (var p = 1; p <= totalPages; p++) { %>
+<a href="?page=<%= p %>" class="px-4 py-2 font-label-bold border-border-width border-primary <%= p === page ? 'bg-primary text-white' : 'bg-white text-primary' %>"><%= p %></a>
+<% } %>
+</div>
+<% } %>
+</main>
+
+<!-- Edit Modal -->
+<div id="editModal" class="fixed inset-0 z-[9999] hidden bg-black/60 flex items-center justify-center p-4">
+<div class="bg-white border-4 border-primary p-8 neo-shadow w-full max-w-xl max-h-[90vh] overflow-y-auto">
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-headline-md text-headline-md uppercase">Edit Menu Item</h2>
+<button id="closeModalBtn" type="button" class="font-label-bold text-2xl bg-transparent border-none cursor-pointer">&times;</button>
+</div>
+<form id="editForm" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Title</label><input name="title" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Price</label><input name="price" type="number" step="0.01" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Meal Type</label><select name="meal_type" class="border-2 border-primary p-3 font-label-bold"><option value="breakfast">Breakfast</option><option value="main">Main Menu</option></select></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Sort Order</label><input name="sort_order" type="number" value="0" class="border-2 border-primary p-3 font-label-bold"/></div>
+<div class="md:col-span-2 flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Photo</label><input name="image" type="file" accept="image/*" class="border-2 border-primary p-3 font-label-bold"/></div>
+<div class="md:col-span-2 flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Description</label><textarea name="description" rows="2" class="border-2 border-primary p-3 font-label-bold"></textarea></div>
+<div class="md:col-span-2 flex gap-6">
+<label class="flex items-center gap-2 font-label-bold"><input name="is_best_seller" type="checkbox" value="1" class="w-5 h-5"/> Best Seller</label>
+<label class="flex items-center gap-2 font-label-bold"><input name="is_available" type="checkbox" value="1" checked class="w-5 h-5"/> Available</label>
+</div>
+<div class="md:col-span-2">
+<button type="submit" class="bg-primary text-white px-8 py-4 font-headline-md border-2 border-black neo-shadow">UPDATE ITEM</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="menu-data" data-items="<%= Buffer.from(JSON.stringify(items)).toString('base64') %>"></div>
+<script>
+var menuItems = (function(){
+  var c = document.getElementById('menu-data');
+  return c ? JSON.parse(atob(c.getAttribute('data-items'))) : [];
+})();
+var editModal = document.getElementById('editModal');
+function openEdit(id) {
+  var item = menuItems.find(function(i) { return i.id === id; });
+  if (!item) return;
+  var f = document.getElementById('editForm');
+  f.action = '/admin/menu/update/' + id;
+  f.elements['title'].value = item.title;
+  f.elements['price'].value = item.price;
+  f.elements['meal_type'].value = item.meal_type;
+  f.elements['sort_order'].value = item.sort_order || 0;
+  f.elements['description'].value = item.description || '';
+  f.elements['is_best_seller'].checked = item.is_best_seller === 1;
+  f.elements['is_available'].checked = item.is_available === 1;
+  editModal.classList.remove('hidden');
+}
+function closeEdit() {
+  editModal.classList.add('hidden');
+}
+if (editModal) {
+  document.getElementById('closeModalBtn').addEventListener('click', closeEdit);
+  editModal.addEventListener('click', function(e) {
+    if (e.target === this) closeEdit();
+  });
+}
+
+function filterMenu() {
+  var term = document.getElementById('menuSearch').value.toLowerCase();
+  document.querySelectorAll('tbody tr').forEach(function(row) {
+    var title = row.querySelector('td:nth-child(4)');
+    if (title) {
+      row.style.display = title.textContent.toLowerCase().includes(term) ? '' : 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>

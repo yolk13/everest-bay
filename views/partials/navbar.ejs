@@ -1,0 +1,156 @@
+<!-- Announcement Bar -->
+<div class="bg-primary text-white text-xs font-label-bold py-1.5 px-4 text-center border-b-2 border-border-dark flex items-center justify-between sm:justify-center gap-4">
+  <span class="truncate">🔥 <strong>JURIEN BAY FORESHORE</strong> &bull; DINE-IN & TAKEAWAY &bull; OPEN DAILY 6AM&ndash;9PM</span>
+  <a href="tel:+61896522114" class="hidden sm:inline-flex items-center gap-1 text-wok-amber hover:underline shrink-0">
+    <span class="material-symbols-outlined text-sm">call</span> (08) 9652 2114
+  </a>
+</div>
+
+<!-- Sticky Main Navigation Header -->
+<header class="bg-surface w-full sticky top-0 z-50 border-b-border-width border-border-dark shadow-[0px_4px_0px_0px_rgba(17,18,21,1)]">
+  <div class="flex justify-between items-center px-4 md:px-gutter py-2.5 max-w-7xl mx-auto">
+    <!-- Brand Logo -->
+    <a href="/" class="flex items-center gap-2.5 group">
+      <img src="/images/Everest%20Bay%20logo%20transparent.png" alt="Everest Bay" class="h-12 md:h-14 transition-transform group-hover:scale-105"/>
+      <div class="hidden sm:flex flex-col">
+        <span class="font-headline text-lg md:text-xl tracking-tight leading-none text-primary">EVEREST BAY</span>
+        <span class="font-label-bold text-[10px] tracking-widest text-secondary uppercase leading-none">WOK & GRILL &bull; JURIEN BAY</span>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation Links -->
+    <nav class="hidden lg:flex gap-1 items-center" aria-label="Main Navigation">
+      <a href="/" class="font-label-bold text-xs uppercase px-3 py-2 text-primary hover:text-flame-red transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'home' ? 'bg-surface-muted border-2 border-border-dark shadow-[2px_2px_0px_0px_#111215]' : '' %>">HOME</a>
+      <a href="/menu" class="font-label-bold text-xs uppercase px-3 py-2 text-primary hover:text-flame-red transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'menu' ? 'bg-surface-muted border-2 border-border-dark shadow-[2px_2px_0px_0px_#111215]' : '' %>">MENU</a>
+      <a href="/order" class="font-label-bold text-xs uppercase px-3 py-2 text-primary hover:text-flame-red transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'order' ? 'bg-surface-muted border-2 border-border-dark shadow-[2px_2px_0px_0px_#111215]' : '' %>">ORDER ONLINE</a>
+      <a href="/reservations" class="font-label-bold text-xs uppercase px-3 py-2 text-primary hover:text-flame-red transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'reservations' ? 'bg-surface-muted border-2 border-border-dark shadow-[2px_2px_0px_0px_#111215]' : '' %>">RESERVATIONS</a>
+      <a href="/gallery" class="font-label-bold text-xs uppercase px-3 py-2 text-primary hover:text-flame-red transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'gallery' ? 'bg-surface-muted border-2 border-border-dark shadow-[2px_2px_0px_0px_#111215]' : '' %>">GALLERY</a>
+      <a href="/contact" class="font-label-bold text-xs uppercase px-3 py-2 text-primary hover:text-flame-red transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'contact' ? 'bg-surface-muted border-2 border-border-dark shadow-[2px_2px_0px_0px_#111215]' : '' %>">CONTACT</a>
+    </nav>
+
+    <!-- Right Actions: Bag Button & Mobile Toggle -->
+    <div class="flex items-center gap-3">
+      <!-- Cart Bag Link/Button -->
+      <a href="/order" id="global-cart-pill" class="bg-flame-red text-white border-2 border-border-dark px-3.5 py-1.5 font-label-bold text-xs uppercase neo-shadow-sm neo-active flex items-center gap-1.5 transition-all">
+        <span class="material-symbols-outlined text-base">shopping_bag</span>
+        <span>BAG</span>
+        <span id="nav-cart-count" class="bg-white text-primary text-[11px] font-black px-1.5 py-0.2 rounded-full border border-black min-w-[18px] text-center hidden">0</span>
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button id="mobileMenuBtn" aria-label="Open navigation menu" class="lg:hidden p-2 border-2 border-border-dark bg-surface-muted text-primary neo-shadow-sm neo-active flex items-center justify-center">
+        <span class="material-symbols-outlined text-2xl" id="menuIcon">menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Navigation Drawer -->
+<div id="mobileDrawerBackdrop" class="fixed inset-0 bg-black/60 z-[9990] opacity-0 pointer-events-none transition-opacity duration-300" onclick="closeMobileDrawer()"></div>
+
+<aside id="mobileDrawer" class="fixed top-0 right-0 bottom-0 w-[85%] max-w-sm bg-surface z-[9999] border-l-4 border-border-dark shadow-[-8px_0px_0px_0px_rgba(17,18,21,1)] flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-out" aria-label="Mobile Navigation Drawer">
+  <!-- Drawer Header -->
+  <div class="p-5 border-b-2 border-border-dark flex justify-between items-center bg-surface-muted">
+    <div class="flex items-center gap-2">
+      <img src="/images/Everest%20Bay%20logo%20transparent.png" alt="Everest Bay" class="h-10"/>
+      <div class="flex flex-col">
+        <span class="font-headline text-lg tracking-tight leading-none text-primary">EVEREST BAY</span>
+        <span class="font-label-bold text-[9px] tracking-widest text-secondary uppercase">JURIEN BAY</span>
+      </div>
+    </div>
+    <button onclick="closeMobileDrawer()" aria-label="Close menu" class="p-1.5 border-2 border-border-dark bg-white neo-shadow-sm neo-active flex items-center justify-center">
+      <span class="material-symbols-outlined text-xl">close</span>
+    </button>
+  </div>
+
+  <!-- Drawer Links -->
+  <nav class="p-6 flex flex-col gap-3 overflow-y-auto">
+    <a href="/" class="p-3 font-headline text-xl uppercase border-2 border-border-dark bg-surface neo-shadow-sm flex items-center justify-between hover:bg-surface-muted transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'home' ? 'bg-surface-muted' : '' %>">
+      <span>Home</span>
+      <span class="material-symbols-outlined">chevron_right</span>
+    </a>
+    <a href="/menu" class="p-3 font-headline text-xl uppercase border-2 border-border-dark bg-surface neo-shadow-sm flex items-center justify-between hover:bg-surface-muted transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'menu' ? 'bg-surface-muted' : '' %>">
+      <span>Full Menu</span>
+      <span class="material-symbols-outlined">restaurant_menu</span>
+    </a>
+    <a href="/order" class="p-3 font-headline text-xl uppercase border-2 border-border-dark bg-flame-red text-white neo-shadow-sm flex items-center justify-between hover:bg-red-700 transition-colors">
+      <span>Order Online</span>
+      <span class="material-symbols-outlined">shopping_cart</span>
+    </a>
+    <a href="/reservations" class="p-3 font-headline text-xl uppercase border-2 border-border-dark bg-surface neo-shadow-sm flex items-center justify-between hover:bg-surface-muted transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'reservations' ? 'bg-surface-muted' : '' %>">
+      <span>Book Table</span>
+      <span class="material-symbols-outlined">calendar_month</span>
+    </a>
+    <a href="/gallery" class="p-3 font-headline text-xl uppercase border-2 border-border-dark bg-surface neo-shadow-sm flex items-center justify-between hover:bg-surface-muted transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'gallery' ? 'bg-surface-muted' : '' %>">
+      <span>Wall of Flame</span>
+      <span class="material-symbols-outlined">photo_library</span>
+    </a>
+    <a href="/contact" class="p-3 font-headline text-xl uppercase border-2 border-border-dark bg-surface neo-shadow-sm flex items-center justify-between hover:bg-surface-muted transition-colors <%= typeof currentPage !== 'undefined' && currentPage === 'contact' ? 'bg-surface-muted' : '' %>">
+      <span>Find Us</span>
+      <span class="material-symbols-outlined">location_on</span>
+    </a>
+  </nav>
+
+  <!-- Drawer Footer Actions -->
+  <div class="p-6 border-t-2 border-border-dark bg-surface-muted space-y-3">
+    <div class="flex items-center gap-2 text-xs font-label-bold text-wasabi-green uppercase">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-wasabi-green animate-pulse"></span>
+      <span>Kitchen Open Daily 6am &ndash; 9pm</span>
+    </div>
+    <div class="grid grid-cols-2 gap-2 pt-2">
+      <a href="tel:+61896522114" class="p-2.5 border-2 border-border-dark bg-white font-label-bold text-xs uppercase text-center neo-shadow-sm neo-active flex items-center justify-center gap-1">
+        <span class="material-symbols-outlined text-sm">call</span> Call Us
+      </a>
+      <a href="https://maps.google.com/?q=Unit+1/12+Murray+St+Jurien+Bay+WA+6516" target="_blank" rel="noopener noreferrer" class="p-2.5 border-2 border-border-dark bg-primary text-white font-label-bold text-xs uppercase text-center neo-shadow-sm neo-active flex items-center justify-center gap-1">
+        <span class="material-symbols-outlined text-sm">directions</span> Map
+      </a>
+    </div>
+  </div>
+</aside>
+
+<script>
+function openMobileDrawer() {
+  const drawer = document.getElementById('mobileDrawer');
+  const backdrop = document.getElementById('mobileDrawerBackdrop');
+  if (drawer && backdrop) {
+    drawer.classList.remove('translate-x-full');
+    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeMobileDrawer() {
+  const drawer = document.getElementById('mobileDrawer');
+  const backdrop = document.getElementById('mobileDrawerBackdrop');
+  if (drawer && backdrop) {
+    drawer.classList.add('translate-x-full');
+    backdrop.classList.add('opacity-0', 'pointer-events-none');
+    document.body.style.overflow = '';
+  }
+}
+
+document.getElementById('mobileMenuBtn')?.addEventListener('click', openMobileDrawer);
+
+// Synchronize cart count across all pages
+function syncNavCartCount() {
+  try {
+    const raw = localStorage.getItem('eb_cart');
+    const badge = document.getElementById('nav-cart-count');
+    if (!badge) return;
+    if (raw) {
+      const items = JSON.parse(raw);
+      const count = Array.isArray(items) ? items.reduce((s, i) => s + (i.qty || 1), 0) : 0;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    } else {
+      badge.classList.add('hidden');
+    }
+  } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', syncNavCartCount);
+window.addEventListener('storage', syncNavCartCount);
+</script>

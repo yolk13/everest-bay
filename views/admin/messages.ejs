@@ -1,0 +1,41 @@
+<%- include('../partials/admin-header') %>
+<main class="max-w-7xl mx-auto px-gutter py-margin">
+<div class="flex justify-between items-center mb-8">
+<h1 class="font-headline-xl text-headline-xl text-primary">MESSAGES</h1>
+<div class="flex gap-2">
+  <a href="?filter=all" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-primary <%= filter === 'all' ? 'bg-primary text-white' : 'bg-white text-primary' %>">All</a>
+  <a href="?filter=unread" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-primary <%= filter === 'unread' ? 'bg-primary text-white' : 'bg-white text-primary' %>">Unread</a>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-border-width border-primary bg-white">
+<thead class="bg-primary text-white">
+<tr class="font-label-bold">
+<th class="p-4 text-left">ID</th>
+<th class="p-4 text-left">Name</th>
+<th class="p-4 text-left">Email</th>
+<th class="p-4 text-left">Message</th>
+<th class="p-4 text-left">Status</th>
+<th class="p-4 text-left">Date</th>
+</tr>
+</thead>
+<tbody>
+<% if (messages.length === 0) { %>
+<tr><td colspan="6" class="p-8 text-center font-body-lg text-on-surface-variant">No messages found.</td></tr>
+<% } %>
+<% messages.forEach(function(m) { %>
+<tr class="border-t-border-width border-primary">
+<td class="p-4 font-label-bold"><%= m.id %></td>
+<td class="p-4 font-label-bold"><%= m.name %></td>
+<td class="p-4"><a href="mailto:<%= m.email %>" class="text-primary underline"><%= m.email %></a></td>
+<td class="p-4 max-w-xs"><p class="truncate text-sm"><%= m.message %></p></td>
+<td class="p-4"><% if (m.is_read) { %><span class="bg-surface-variant text-on-surface px-2 py-1 text-xs font-label-bold border-2 border-primary">READ</span><% } else { %><span class="bg-secondary-container text-white px-2 py-1 text-xs font-label-bold border-2 border-primary">NEW</span><% } %></td>
+<td class="p-4 text-sm"><%= new Date(m.created_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+</div>
+</main>
+</body>
+</html>

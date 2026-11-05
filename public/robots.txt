@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /order/tracking/
+Disallow: /api/
+
+Sitemap: https://everestbay.online/sitemap.xml

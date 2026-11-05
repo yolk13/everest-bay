@@ -1,0 +1,17 @@
+.env
+node_modules/
+everest-bay.db
+everest-bay.db.tmp
+sessions/
+public/uploads/menu/*
+!public/uploads/menu/.gitkeep
+public/uploads/gallery/*
+!public/uploads/gallery/.gitkeep
+backups/
+*.log
+stderr.txt
+stdout.txt
+changelog.md
+designupgrade.md
+updates.md
+hosingpage.png

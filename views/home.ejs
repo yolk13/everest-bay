@@ -1,0 +1,286 @@
+<%- include('partials/header', { title: 'EVEREST BAY | Authentic Wok & Grill — Jurien Bay, WA' }) %>
+<%- include('partials/navbar', { currentPage: 'home' }) %>
+
+<!-- Hero Section -->
+<section class="relative min-h-[75vh] md:min-h-[82vh] w-full flex items-center justify-center overflow-hidden bg-primary">
+  <div class="absolute inset-0 z-0">
+    <img alt="Sizzling high heat wok" class="w-full h-full object-cover opacity-50 contrast-125" src="/images/hero-wok-fire.jpg"/>
+    <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/80 to-transparent"></div>
+  </div>
+
+  <div class="relative z-10 text-center px-4 max-w-4xl mx-auto py-16">
+    <div class="inline-flex items-center gap-2 bg-flame-red text-white px-4 py-1.5 mb-6 brutalist-border font-label-bold text-xs uppercase neo-shadow-sm">
+      <span class="inline-block w-2 h-2 rounded-full bg-white animate-pulse"></span>
+      <span>EST. JURIEN BAY 2024 &bull; TURQUOISE COAST</span>
+    </div>
+
+    <h1 class="font-headline text-5xl sm:text-6xl md:text-8xl text-white mb-4 leading-none tracking-tight">
+      EVEREST BAY <br/>
+      <span class="text-wok-amber">WOK &amp; GRILL</span>
+    </h1>
+
+    <p class="font-body text-base sm:text-xl text-neutral-200 mb-8 max-w-2xl mx-auto leading-relaxed">
+      High-heat stir fry, sizzling cast-iron plates, and authentic Sichuan spices right on the Jurien Bay coast.
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+      <a href="/order" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-flame-red border-3 border-border-dark text-white font-headline text-2xl px-10 py-4 neo-shadow neo-active transition-all">
+        <span class="material-symbols-outlined">restaurant</span> ORDER ONLINE
+      </a>
+      <a href="/menu" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white border-3 border-border-dark text-primary font-headline text-2xl px-10 py-4 neo-shadow neo-active transition-all">
+        VIEW FULL MENU
+      </a>
+      <a href="/reservations" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-surface-muted border-3 border-border-dark text-primary font-headline text-2xl px-8 py-4 neo-shadow neo-active transition-all">
+        BOOK TABLE
+      </a>
+    </div>
+  </div>
+
+  <div class="absolute bottom-4 left-1/2 -translate-x-1/2 animate-bounce text-white/80 hidden md:block">
+    <span class="material-symbols-outlined text-3xl">keyboard_double_arrow_down</span>
+  </div>
+</section>
+
+<!-- Best Sellers Section -->
+<% if (bestSellers && bestSellers.length > 0) { %>
+<section class="bg-background py-16 md:py-24 border-b-border-width border-border-dark">
+  <div class="max-w-7xl mx-auto px-4 md:px-gutter">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+      <div>
+        <div class="inline-block bg-wok-amber text-white font-label-bold text-xs uppercase px-3 py-1 mb-2 border-2 border-border-dark neo-shadow-sm">
+          FLAME SIGNATURES
+        </div>
+        <h2 class="font-headline text-4xl sm:text-5xl uppercase text-primary leading-none">
+          CROWD <span class="text-flame-red">FAVOURITES</span>
+        </h2>
+      </div>
+      <p class="font-body-md text-sm md:text-base text-on-surface-variant max-w-md">
+        Our most requested wok dishes. Blistered over intense dragon-breath heat for unmistakable wok-hei aroma.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-gutter">
+      <% bestSellers.forEach(function(item) { %>
+      <div class="bg-surface brutalist-border neo-shadow flex flex-col justify-between group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0px_0px_#111215] transition-all">
+        <div>
+          <!-- Image Container with Fallback -->
+          <div class="aspect-[16/10] bg-surface-container-high border-b-border-width border-border-dark overflow-hidden relative">
+            <% if (item.image_url) { %>
+              <img src="<%= item.image_url %>" alt="<%= item.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+            <% } else { %>
+              <div class="w-full h-full bg-gradient-to-br from-surface-container-highest to-surface-dim flex flex-col items-center justify-center text-primary p-4 text-center">
+                <span class="material-symbols-outlined text-5xl text-flame-red mb-1">local_fire_department</span>
+                <span class="font-headline text-xl uppercase tracking-wider"><%= item.title %></span>
+              </div>
+            <% } %>
+            <div class="absolute top-3 left-3 bg-flame-red text-white border-2 border-border-dark font-label-bold text-[11px] px-2.5 py-1 uppercase shadow-[2px_2px_0px_0px_#111215]">
+              BEST SELLER
+            </div>
+          </div>
+
+          <!-- Content Details -->
+          <div class="p-6">
+            <div class="flex justify-between items-start gap-2 mb-2">
+              <h3 class="font-headline text-2xl uppercase text-primary leading-tight"><%= item.title %></h3>
+              <span class="font-headline text-2xl text-flame-red shrink-0">$<%= item.price.toFixed(2) %></span>
+            </div>
+            <p class="font-body-md text-sm text-on-surface-variant mb-6 line-clamp-2"><%= item.description %></p>
+          </div>
+        </div>
+
+        <!-- Action Row -->
+        <div class="p-6 pt-0 border-t-2 border-surface-container-high mt-auto flex items-center justify-between">
+          <span class="inline-flex items-center gap-1 font-label-bold text-xs uppercase text-wok-amber">
+            <span class="material-symbols-outlined text-sm">whatshot</span> High-Heat Wok
+          </span>
+          <button data-title="<%= item.title %>" onclick="quickAddToCart(<%= item.id %>, this.dataset.title, <%= item.price %>, this)" class="bg-primary text-white border-2 border-border-dark px-4 py-2 font-label-bold text-xs uppercase neo-shadow-sm neo-active hover:bg-flame-red transition-colors flex items-center gap-1">
+            <span class="material-symbols-outlined text-base">add</span> Add to Bag
+          </button>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <div class="text-center mt-12">
+      <a href="/menu" class="inline-flex items-center gap-2 bg-primary text-white px-10 py-4 font-headline text-2xl uppercase border-3 border-border-dark neo-shadow neo-active hover:bg-flame-red transition-all">
+        VIEW ENTIRE MENU <span class="material-symbols-outlined">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- Location & Trading Hours Grid -->
+<section class="bg-background py-16 md:py-20 border-b-border-width border-border-dark">
+  <div class="max-w-7xl mx-auto px-4 md:px-gutter">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Find Us Card -->
+      <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2.5 mb-6 text-flame-red">
+            <span class="material-symbols-outlined text-4xl">location_on</span>
+            <h3 class="font-headline text-3xl sm:text-4xl uppercase text-primary">FIND US</h3>
+          </div>
+          
+          <address class="not-italic font-headline text-xl sm:text-2xl mb-6 leading-snug text-primary">
+            UNIT 1 / 12 MURRAY ST<br/>
+            JURIEN BAY, WA 6516<br/>
+            AUSTRALIA
+          </address>
+
+          <div class="space-y-3 mb-6 font-label-bold text-xs sm:text-sm uppercase text-on-surface-variant">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-flame-red">storefront</span>
+              <span>Dine-In, Outdoor Coastal Deck &amp; Beachside Takeaway</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-flame-red">call</span>
+              <a href="tel:+61896522114" class="text-primary hover:underline font-bold">+61 8 9652 2114</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t-2 border-surface-container-high flex flex-col sm:flex-row gap-3">
+          <a href="https://maps.google.com/?q=Unit+1/12+Murray+St+Jurien+Bay+WA+6516" target="_blank" rel="noopener noreferrer" class="flex-1 bg-flame-red text-white border-2 border-border-dark py-3 px-4 font-label-bold text-xs uppercase text-center neo-shadow-sm neo-active flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">directions</span> OPEN IN GOOGLE MAPS
+          </a>
+          <a href="tel:+61896522114" class="bg-surface-muted text-primary border-2 border-border-dark py-3 px-4 font-label-bold text-xs uppercase text-center neo-shadow-sm neo-active flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">call</span> CALL RESTAURANT
+          </a>
+        </div>
+      </div>
+
+      <!-- Trading Hours & Reservations Card -->
+      <div class="bg-surface-muted brutalist-border neo-shadow p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2.5 mb-6 text-primary">
+            <span class="material-symbols-outlined text-4xl text-wok-amber">schedule</span>
+            <h3 class="font-headline text-3xl sm:text-4xl uppercase text-primary">TRADING HOURS</h3>
+          </div>
+
+          <div class="space-y-4 font-label-bold uppercase">
+            <div class="flex justify-between items-center border-b-2 border-border-dark/15 pb-3">
+              <span class="text-primary text-base">Monday &ndash; Sunday</span>
+              <span class="text-flame-red text-base font-black">6:00 AM &ndash; 9:00 PM</span>
+            </div>
+            <div class="flex justify-between items-center border-b-2 border-border-dark/15 pb-3">
+              <div>
+                <span class="block text-primary text-sm">Breakfast Service</span>
+                <span class="block text-[11px] text-on-surface-variant normal-case">Breakfast bowls, rolls &amp; barista coffee</span>
+              </div>
+              <span class="text-primary text-sm">6:00 AM &ndash; 11:00 AM</span>
+            </div>
+            <div class="flex justify-between items-center border-b-2 border-border-dark/15 pb-3">
+              <div>
+                <span class="block text-primary text-sm">Wok &amp; Coastal Grill</span>
+                <span class="block text-[11px] text-on-surface-variant normal-case">Full stir-fry menu, lunch &amp; dinner</span>
+              </div>
+              <span class="text-primary text-sm">11:00 AM &ndash; 9:00 PM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Reservation Prompt -->
+        <div class="mt-8 bg-surface p-5 brutalist-border neo-shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-headline text-xl uppercase text-primary">TABLE RESERVATIONS</h4>
+            <span class="bg-wasabi-green text-white font-label-bold text-[10px] px-2 py-0.5 uppercase border border-black">OPEN NOW</span>
+          </div>
+          <p class="font-body-md text-xs text-on-surface-variant mb-4">
+            Recommended for dinner service and groups of 4 or more.
+          </p>
+          <a href="/reservations" class="block w-full bg-primary text-white border-2 border-border-dark py-3 font-headline text-xl hover:bg-flame-red text-center uppercase neo-active transition-colors">
+            SECURE YOUR TABLE
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The Flame of the West / Story Section -->
+<section class="bg-surface-muted py-16 md:py-24 border-b-border-width border-border-dark diagonal-stripe">
+  <div class="max-w-7xl mx-auto px-4 md:px-gutter grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+    <div class="md:col-span-7 brutalist-border bg-surface p-8 sm:p-12 neo-shadow">
+      <div class="inline-block bg-flame-red text-white font-label-bold text-xs uppercase px-3 py-1 mb-4 border-2 border-border-dark">
+        OUR KITCHEN ETHOS
+      </div>
+      <h2 class="font-headline text-4xl sm:text-5xl mb-6 leading-tight uppercase text-primary">
+        THE FLAME OF THE <span class="text-wok-amber">WEST</span>
+      </h2>
+      <p class="font-body-md text-base sm:text-lg mb-4 text-on-surface-variant leading-relaxed">
+        Born on the Jurien Bay coast, Everest Bay is where high-heat wok techniques meet the raw energy of coastal Western Australia. No shortcuts, no compromises&mdash;just authentic dragon breath heat, tender local meats, hand-pulled noodles, and the freshest stir-fry on Indian Ocean Drive.
+      </p>
+      <div class="flex flex-wrap gap-2.5 pt-2">
+        <span class="brutalist-border px-3 py-1 font-label-bold text-xs bg-flame-red text-white uppercase">800°F High Heat</span>
+        <span class="brutalist-border px-3 py-1 font-label-bold text-xs bg-surface-muted text-primary uppercase">Hand-Pulled Noodles</span>
+        <span class="brutalist-border px-3 py-1 font-label-bold text-xs bg-wok-amber text-white uppercase">Authentic Wok-Hei</span>
+        <span class="brutalist-border px-3 py-1 font-label-bold text-xs bg-surface text-primary uppercase">Local WA Produce</span>
+      </div>
+    </div>
+
+    <div class="md:col-span-5 h-full">
+      <div class="brutalist-border h-full min-h-[360px] overflow-hidden neo-shadow relative bg-surface-container-high">
+        <img alt="Sizzling plated wok dish" class="w-full h-full object-cover" src="/images/gallery-seafood-grill.jpg"/>
+        <div class="absolute bottom-3 right-3 bg-surface border-2 border-border-dark px-3 py-1 font-label-bold text-[11px] uppercase shadow-[2px_2px_0px_0px_#111215]">
+          🔥 Sizzling Cumin Beef
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Continuous Culinary Ticker Marquee -->
+<section class="w-full bg-wok-amber py-5 border-b-border-width border-border-dark overflow-hidden text-white" aria-hidden="true">
+  <div class="animate-marquee whitespace-nowrap font-headline text-2xl md:text-3xl uppercase tracking-wider">
+    <span class="mx-6">&bull; 800°F WOK HEI &bull;</span>
+    <span class="mx-6">100% AUTHENTIC STIR-FRY &bull;</span>
+    <span class="mx-6">JURIEN BAY FORESHORE &bull;</span>
+    <span class="mx-6">HAND-PULLED NOODLES &bull;</span>
+    <span class="mx-6">CRISPY POTSTICKERS &bull;</span>
+    <span class="mx-6">FLAME SEARED SICHUAN &bull;</span>
+    <span class="mx-6">&bull; 800°F WOK HEI &bull;</span>
+    <span class="mx-6">100% AUTHENTIC STIR-FRY &bull;</span>
+    <span class="mx-6">JURIEN BAY FORESHORE &bull;</span>
+    <span class="mx-6">HAND-PULLED NOODLES &bull;</span>
+    <span class="mx-6">CRISPY POTSTICKERS &bull;</span>
+    <span class="mx-6">FLAME SEARED SICHUAN &bull;</span>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+
+<script>
+// Shared Quick Add function to push items into localStorage cart
+function quickAddToCart(id, title, price, btn) {
+  let cart = [];
+  try {
+    const raw = localStorage.getItem('eb_cart');
+    if (raw) cart = JSON.parse(raw);
+    if (!Array.isArray(cart)) cart = [];
+  } catch(e) { cart = []; }
+
+  const existing = cart.find(i => Number(i.id) === Number(id));
+  if (existing) {
+    existing.qty = Math.min(20, (existing.qty || 1) + 1);
+  } else {
+    cart.push({ id: Number(id), name: title, price: parseFloat(price), qty: 1 });
+  }
+
+  localStorage.setItem('eb_cart', JSON.stringify(cart));
+  if (typeof syncNavCartCount === 'function') syncNavCartCount();
+
+  // Visual button feedback
+  if (btn) {
+    const origHTML = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined text-base">check</span> Added!';
+    btn.classList.add('bg-wasabi-green');
+    btn.classList.remove('bg-primary');
+    setTimeout(() => {
+      btn.innerHTML = origHTML;
+      btn.classList.remove('bg-wasabi-green');
+      btn.classList.add('bg-primary');
+    }, 1200);
+  }
+}
+</script>

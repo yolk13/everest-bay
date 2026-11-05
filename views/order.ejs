@@ -1,0 +1,694 @@
+<%- include('partials/header', { title: 'ORDER ONLINE | Everest Bay Wok & Grill — Jurien Bay' }) %>
+
+<style>
+.spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cart-drawer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; background: white; border-top: 4px solid #111215; box-shadow: 0 -8px 0px 0px rgba(17,18,21,1); max-height: 85vh; overflow-y: auto; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.cart-drawer.open { transform: translateY(0); }
+.cart-drawer-backdrop { position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,0.6); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.cart-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+</style>
+
+<%- include('partials/navbar', { currentPage: 'order' }) %>
+
+<main class="max-w-7xl mx-auto px-4 md:px-gutter py-8 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+  <!-- Desktop Sticky Cart Bag (Left Column) -->
+  <aside class="hidden lg:block lg:col-span-4 sticky lg:top-28 space-y-6">
+    <div class="bg-surface brutalist-border neo-shadow p-6">
+      <div class="flex justify-between items-center mb-6 border-b-2 border-border-dark pb-3">
+        <h2 class="font-headline text-2xl uppercase text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined text-flame-red">shopping_bag</span> YOUR BAG
+        </h2>
+        <span id="bag-count-pill" class="bg-surface-muted border border-border-dark font-label-bold text-xs px-2.5 py-0.5 uppercase">0 ITEMS</span>
+      </div>
+
+      <!-- Fulfillment Switcher: Pickup vs Delivery -->
+      <div class="mb-6">
+        <label class="font-label-bold text-xs uppercase text-on-surface-variant block mb-2">Order Fulfillment</label>
+        <div class="grid grid-cols-2 gap-2 p-1 bg-surface-muted border-2 border-border-dark">
+          <button type="button" id="tab-pickup" onclick="setOrderType('pickup')" class="py-2 px-3 font-label-bold text-xs uppercase transition-all bg-primary text-white border-2 border-border-dark neo-shadow-sm">
+            🥡 Takeaway
+          </button>
+          <button type="button" id="tab-delivery" onclick="setOrderType('delivery')" class="py-2 px-3 font-label-bold text-xs uppercase transition-all bg-transparent text-primary hover:bg-surface">
+            🚗 Delivery
+          </button>
+        </div>
+        <p id="fulfillment-note" class="text-[11px] font-label-bold text-on-surface-variant mt-2">
+          📍 Ready for pickup in ~15-20 mins at Unit 1/12 Murray St
+        </p>
+      </div>
+
+      <!-- Items List -->
+      <div class="space-y-3 mb-6 max-h-[380px] overflow-y-auto pr-1" id="cart-items">
+        <div class="text-on-surface-variant font-label-bold text-xs text-center py-8">
+          YOUR BAG IS EMPTY.<br/>SELECT DISHES TO START YOUR ORDER.
+        </div>
+      </div>
+
+      <!-- Subtotal Breakdown -->
+      <div class="space-y-2 border-t-2 border-border-dark pt-4 mb-6 text-sm font-label-bold">
+        <div class="flex justify-between text-on-surface-variant">
+          <span>SUBTOTAL</span>
+          <span id="cart-subtotal" class="text-primary font-bold">$0.00</span>
+        </div>
+        <div class="flex justify-between text-on-surface-variant">
+          <span id="fee-label">DELIVERY FEE</span>
+          <span id="cart-delivery-fee" class="text-primary font-bold">$0.00</span>
+        </div>
+        <div class="flex justify-between font-headline text-2xl pt-2 border-t border-surface-container-high text-primary">
+          <span>TOTAL</span>
+          <span id="cart-total" class="text-flame-red">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Checkout Button -->
+      <button class="w-full bg-flame-red text-white py-4 font-headline text-2xl tracking-wide border-3 border-border-dark neo-shadow neo-active hover:bg-red-700 transition-all uppercase flex items-center justify-center gap-2" id="checkoutBtn" onclick="openCheckoutModal()">
+        <span>CHECKOUT</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+
+    <!-- Jurien Bay Location Quick Reminder -->
+    <div class="bg-surface-muted brutalist-border neo-shadow-sm p-4 text-xs font-label-bold flex items-center gap-3">
+      <span class="material-symbols-outlined text-3xl text-wok-amber">restaurant</span>
+      <div>
+        <span class="block uppercase text-primary">Wok &amp; Coastal Grill</span>
+        <span class="text-on-surface-variant font-normal">Made fresh to order with extreme 800°F heat.</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Dishes Catalog (Right Column) -->
+  <section class="lg:col-span-8 order-1 lg:order-2 space-y-6">
+    <!-- Header Banner -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-border-width border-border-dark pb-6">
+      <div>
+        <div class="inline-block bg-flame-red text-white font-label-bold text-xs uppercase px-3 py-1 mb-2 border-2 border-border-dark neo-shadow-sm">
+          ONLINE ORDERING
+        </div>
+        <h1 class="font-headline text-4xl sm:text-5xl uppercase text-primary leading-none">
+          STREET-STYLE <span class="text-flame-red">WOK &amp; GRILL</span>
+        </h1>
+        <p class="font-body-md text-sm text-on-surface-variant mt-1">
+          Currently Serving: <strong class="text-primary uppercase"><%= mealLabel %></strong> &bull; Blistered Fresh in Jurien Bay
+        </p>
+      </div>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="flex flex-wrap gap-2.5 items-center" id="category-filters">
+      <button class="bg-primary text-white border-2 border-border-dark px-6 py-2.5 font-headline text-lg neo-shadow-sm neo-active transition-all" data-category="all">
+        ALL ITEMS
+      </button>
+      <% if (activeMeal === 'breakfast') { %>
+        <button class="bg-surface text-primary border-2 border-border-dark px-6 py-2.5 font-headline text-lg hover:bg-surface-muted transition-all" data-category="breakfast">
+          BREAKFAST
+        </button>
+      <% } else { %>
+        <button class="bg-surface text-primary border-2 border-border-dark px-6 py-2.5 font-headline text-lg hover:bg-surface-muted transition-all" data-category="main">
+          MAIN MENU
+        </button>
+      <% } %>
+    </div>
+
+    <!-- Dish Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6" id="order-items">
+      <% items.forEach(function(item) { %>
+      <div class="bg-surface brutalist-border neo-shadow flex flex-col justify-between group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0px_0px_#111215] transition-all menu-item" data-category="<%= item.meal_type %>">
+        <div>
+          <!-- Dish Image Header -->
+          <div class="aspect-[16/10] bg-surface-container-high border-b-border-width border-border-dark overflow-hidden relative">
+            <% if (item.image_url) { %>
+              <img src="<%= item.image_url %>" alt="<%= item.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+            <% } else { %>
+              <div class="w-full h-full bg-gradient-to-br from-surface-container-highest to-surface-dim flex flex-col items-center justify-center p-4 text-center">
+                <span class="material-symbols-outlined text-5xl text-flame-red mb-1">local_fire_department</span>
+                <span class="font-headline text-xl uppercase tracking-wider text-primary"><%= item.title %></span>
+              </div>
+            <% } %>
+
+            <% if (item.is_best_seller) { %>
+              <div class="absolute top-3 left-3 bg-flame-red text-white border-2 border-border-dark font-label-bold text-[10px] px-2.5 py-1 uppercase shadow-[2px_2px_0px_0px_#111215]">
+                BEST SELLER
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Dish Info -->
+          <div class="p-5">
+            <div class="flex justify-between items-start gap-2 mb-2">
+              <h3 class="font-headline text-2xl uppercase leading-tight text-primary"><%= item.title %></h3>
+              <span class="font-headline text-2xl text-flame-red shrink-0">$<%= item.price.toFixed(2) %></span>
+            </div>
+            <p class="font-body-md text-xs sm:text-sm text-on-surface-variant line-clamp-2"><%= item.description %></p>
+          </div>
+        </div>
+
+        <!-- Add Button Row -->
+        <div class="p-5 pt-0 border-t-2 border-surface-container-high flex items-center justify-between gap-3 mt-auto">
+          <span class="font-label-bold text-xs uppercase text-wok-amber flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">whatshot</span> Fast Wok
+          </span>
+          <button class="bg-flame-red text-white border-2 border-border-dark px-4 py-2 font-label-bold text-xs uppercase neo-shadow-sm neo-active hover:bg-red-700 transition-colors flex items-center gap-1.5 add-to-cart" data-id="<%= item.id %>" data-name="<%= item.title %>" data-price="<%= item.price %>">
+            <span class="material-symbols-outlined text-base">add</span> Add to Bag
+          </button>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </section>
+</main>
+
+<!-- Mobile Floating Cart Bar -->
+<div id="mobileCartFab" class="lg:hidden fixed bottom-4 left-4 right-4 z-40 bg-primary text-white border-3 border-border-dark neo-shadow-lg p-3.5 flex items-center justify-between gap-3" onclick="toggleCartDrawer()">
+  <div class="flex items-center gap-3">
+    <div class="relative">
+      <span class="material-symbols-outlined text-2xl text-flame-red">shopping_bag</span>
+      <span id="fabBadge" class="absolute -top-2 -right-2 bg-flame-red text-white text-[10px] font-black w-5 h-5 rounded-full border border-black flex items-center justify-center">0</span>
+    </div>
+    <div>
+      <span class="font-headline text-lg uppercase block leading-none">VIEW YOUR BAG</span>
+      <span id="fabTotal" class="font-label-bold text-xs text-wok-amber">$0.00</span>
+    </div>
+  </div>
+  <button class="bg-flame-red text-white border-2 border-white px-4 py-1.5 font-label-bold text-xs uppercase neo-active">
+    REVIEW &bull; CHECKOUT
+  </button>
+</div>
+
+<!-- Mobile Cart Drawer Backdrop -->
+<div id="cartDrawerBackdrop" class="cart-drawer-backdrop lg:hidden" onclick="closeCartDrawer()"></div>
+
+<!-- Mobile Cart Drawer -->
+<div id="cartDrawer" class="cart-drawer lg:hidden">
+  <div class="sticky top-0 bg-surface-muted z-10 border-b-2 border-border-dark p-4 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-2xl text-flame-red">shopping_bag</span>
+      <span class="font-headline text-2xl uppercase text-primary">YOUR BAG</span>
+    </div>
+    <button onclick="closeCartDrawer()" aria-label="Close cart" class="p-1 border-2 border-border-dark bg-white neo-shadow-sm neo-active flex items-center justify-center">
+      <span class="material-symbols-outlined text-xl">close</span>
+    </button>
+  </div>
+
+  <!-- Mobile Fulfillment Toggle -->
+  <div class="p-4 border-b-2 border-border-dark bg-surface">
+    <div class="grid grid-cols-2 gap-2 p-1 bg-surface-muted border-2 border-border-dark">
+      <button type="button" id="drawer-tab-pickup" onclick="setOrderType('pickup')" class="py-2 px-3 font-label-bold text-xs uppercase transition-all bg-primary text-white border-2 border-border-dark neo-shadow-sm">
+        🥡 Takeaway
+      </button>
+      <button type="button" id="drawer-tab-delivery" onclick="setOrderType('delivery')" class="py-2 px-3 font-label-bold text-xs uppercase transition-all bg-transparent text-primary hover:bg-surface">
+        🚗 Delivery
+      </button>
+    </div>
+  </div>
+
+  <div class="p-4 space-y-3" id="drawer-cart-items">
+    <div class="text-on-surface-variant font-label-bold text-xs text-center py-6">YOUR BAG IS EMPTY</div>
+  </div>
+
+  <div class="sticky bottom-0 bg-surface border-t-3 border-border-dark p-4 space-y-3 neo-shadow-lg">
+    <div class="flex justify-between font-label-bold text-xs text-on-surface-variant">
+      <span>SUBTOTAL</span>
+      <span id="drawer-subtotal" class="text-primary font-bold">$0.00</span>
+    </div>
+    <div class="flex justify-between font-label-bold text-xs text-on-surface-variant">
+      <span id="drawer-fee-label">DELIVERY FEE</span>
+      <span id="drawer-delivery-fee" class="text-primary font-bold">$0.00</span>
+    </div>
+    <div class="flex justify-between font-headline text-2xl pt-2 border-t border-surface-container-high text-primary">
+      <span>TOTAL</span>
+      <span id="drawer-total" class="text-flame-red">$0.00</span>
+    </div>
+    <button class="w-full bg-flame-red text-white py-3.5 font-headline text-2xl uppercase border-2 border-border-dark neo-shadow neo-active flex items-center justify-center gap-2" id="drawerCheckoutBtn" onclick="openCheckoutModal()">
+      <span>PROCEED TO CHECKOUT</span>
+      <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="fixed inset-0 z-[9999] hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+  <div class="bg-surface border-4 border-border-dark neo-shadow-lg w-full max-w-lg max-h-[92vh] overflow-y-auto p-6 sm:p-8 relative">
+    <div class="flex justify-between items-center mb-6 border-b-2 border-border-dark pb-3">
+      <div>
+        <h2 id="checkout-modal-title" class="font-headline text-3xl uppercase text-primary leading-none">ORDER CHECKOUT</h2>
+        <span id="checkout-mode-badge" class="font-label-bold text-xs uppercase text-flame-red mt-1 inline-block">TAKEAWAY (PICKUP)</span>
+      </div>
+      <button id="closeCheckoutBtn" type="button" aria-label="Close checkout" class="p-1 border-2 border-border-dark bg-surface-muted neo-active flex items-center justify-center">
+        <span class="material-symbols-outlined text-xl">close</span>
+      </button>
+    </div>
+
+    <form id="checkoutForm" class="flex flex-col gap-4">
+      <!-- Customer Information -->
+      <div class="space-y-3">
+        <h3 class="font-headline text-xl uppercase text-primary">1. Contact Information</h3>
+        <div class="flex flex-col gap-1">
+          <label class="font-label-bold text-xs uppercase">Full Name *</label>
+          <input name="name" class="border-2 border-border-dark p-3 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="e.g. Sam Miller" required/>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label class="font-label-bold text-xs uppercase">Email Address *</label>
+            <input name="email" type="email" class="border-2 border-border-dark p-3 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="name@domain.com" required/>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="font-label-bold text-xs uppercase">Mobile Phone *</label>
+            <input name="phone" type="tel" class="border-2 border-border-dark p-3 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="04XX XXX XXX" required/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delivery Section (Conditional) -->
+      <div id="deliveryFieldsSection" class="space-y-3 border-t-2 border-surface-container-high pt-4 hidden">
+        <h3 class="font-headline text-xl uppercase text-primary">2. Jurien Bay Delivery Address</h3>
+        <div class="flex flex-col gap-1">
+          <label class="font-label-bold text-xs uppercase">Street Address *</label>
+          <input name="street" id="input-street" class="border-2 border-border-dark p-3 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="12 Example Street"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label class="font-label-bold text-xs uppercase">Suburb *</label>
+            <input name="suburb" id="input-suburb" class="border-2 border-border-dark p-3 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" value="Jurien Bay"/>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="font-label-bold text-xs uppercase">Postcode *</label>
+            <input name="postcode" id="input-postcode" class="border-2 border-border-dark p-3 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" value="6516"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Special Prep Notes -->
+      <div class="flex flex-col gap-1 border-t-2 border-surface-container-high pt-4">
+        <label class="font-label-bold text-xs uppercase">Kitchen &amp; Dietary Notes (Optional)</label>
+        <textarea name="notes" rows="2" class="border-2 border-border-dark p-3 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="Extra spicy, no coriander, sauce on side..."></textarea>
+      </div>
+
+      <!-- Payment on Collection / Delivery -->
+      <div class="border-t-2 border-surface-container-high pt-4 space-y-2">
+        <h3 class="font-headline text-xl uppercase text-primary">3. Payment</h3>
+        <p class="font-label-bold text-xs text-on-surface-variant">Pay when you collect or receive your order. No online payment is taken now.</p>
+        <label class="flex items-center gap-3 border-2 border-border-dark p-3 bg-surface-container-low cursor-pointer">
+          <input type="radio" name="paymentMethod" value="cash" checked class="accent-flame-red"/>
+          <span class="font-label-bold text-sm uppercase">Cash on pickup / delivery</span>
+        </label>
+        <label class="flex items-center gap-3 border-2 border-border-dark p-3 bg-surface-container-low cursor-pointer">
+          <input type="radio" name="paymentMethod" value="card" class="accent-flame-red"/>
+          <span class="font-label-bold text-sm uppercase">Card / EFTPOS on pickup / delivery</span>
+        </label>
+      </div>
+
+      <!-- Total & Submit -->
+      <div class="border-t-3 border-border-dark pt-4 mt-2">
+        <div class="flex justify-between items-center mb-4">
+          <span class="font-label-bold text-xs uppercase text-on-surface-variant">TOTAL DUE ON ARRIVAL:</span>
+          <span class="font-headline text-3xl text-flame-red" id="checkout-total">$0.00</span>
+        </div>
+        <button type="submit" class="w-full bg-flame-red text-white py-4 font-headline text-2xl uppercase border-3 border-border-dark neo-shadow neo-active flex items-center justify-center gap-2 hover:bg-red-700 transition-colors" id="placeOrderBtn">
+          <span>PLACE ORDER NOW</span>
+          <span class="material-symbols-outlined">check_circle</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+let cart = [];
+let orderType = 'pickup'; // 'pickup' or 'delivery'
+const DELIVERY_FEE = <%- Number(deliveryFee).toFixed(2) %>;
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, function(ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
+
+function loadCartFromStorage() {
+  try {
+    const raw = localStorage.getItem('eb_cart');
+    if (raw) {
+      const items = JSON.parse(raw);
+      if (Array.isArray(items)) {
+        cart = items
+          .filter(i => Number.isInteger(Number(i.id)) && Number(i.id) > 0)
+          .map(i => ({ id: Number(i.id), name: String(i.name), price: Number(i.price), qty: Math.max(1, Math.min(20, Number(i.qty) || 1)) }));
+      }
+    }
+  } catch(e) { cart = []; }
+}
+
+function saveCartToStorage() {
+  localStorage.setItem('eb_cart', JSON.stringify(cart));
+  if (typeof syncNavCartCount === 'function') syncNavCartCount();
+}
+
+function getSubtotal() {
+  return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+}
+
+function getItemCount() {
+  return cart.reduce((sum, item) => sum + item.qty, 0);
+}
+
+function getDeliveryFee() {
+  return orderType === 'delivery' ? DELIVERY_FEE : 0.00;
+}
+
+function getTotal() {
+  return getSubtotal() + getDeliveryFee();
+}
+
+function setOrderType(type) {
+  orderType = type;
+  const isDelivery = orderType === 'delivery';
+
+  // Toggle button styling for desktop
+  const tabPickup = document.getElementById('tab-pickup');
+  const tabDelivery = document.getElementById('tab-delivery');
+  if (tabPickup && tabDelivery) {
+    if (!isDelivery) {
+      tabPickup.className = 'py-2 px-3 font-label-bold text-xs uppercase transition-all bg-primary text-white border-2 border-border-dark neo-shadow-sm';
+      tabDelivery.className = 'py-2 px-3 font-label-bold text-xs uppercase transition-all bg-transparent text-primary hover:bg-surface';
+    } else {
+      tabDelivery.className = 'py-2 px-3 font-label-bold text-xs uppercase transition-all bg-primary text-white border-2 border-border-dark neo-shadow-sm';
+      tabPickup.className = 'py-2 px-3 font-label-bold text-xs uppercase transition-all bg-transparent text-primary hover:bg-surface';
+    }
+  }
+
+  // Toggle button styling for mobile drawer
+  const dTabPickup = document.getElementById('drawer-tab-pickup');
+  const dTabDelivery = document.getElementById('drawer-tab-delivery');
+  if (dTabPickup && dTabDelivery) {
+    if (!isDelivery) {
+      dTabPickup.className = 'py-2 px-3 font-label-bold text-xs uppercase transition-all bg-primary text-white border-2 border-border-dark neo-shadow-sm';
+      dTabDelivery.className = 'py-2 px-3 font-label-bold text-xs uppercase transition-all bg-transparent text-primary hover:bg-surface';
+    } else {
+      dTabDelivery.className = 'py-2 px-3 font-label-bold text-xs uppercase transition-all bg-primary text-white border-2 border-border-dark neo-shadow-sm';
+      dTabPickup.className = 'py-2 px-3 font-label-bold text-xs uppercase transition-all bg-transparent text-primary hover:bg-surface';
+    }
+  }
+
+  // Note text
+  const note = document.getElementById('fulfillment-note');
+  if (note) {
+    note.textContent = isDelivery
+      ? `🚗 Delivered hot to your door in Jurien Bay ($${DELIVERY_FEE.toFixed(2)} flat fee)`
+      : '📍 Ready for pickup in ~15-20 mins at Unit 1/12 Murray St';
+  }
+
+  // Delivery fields in checkout modal
+  const delSection = document.getElementById('deliveryFieldsSection');
+  const streetInput = document.getElementById('input-street');
+  if (delSection && streetInput) {
+    if (isDelivery) {
+      delSection.classList.remove('hidden');
+      streetInput.required = true;
+    } else {
+      delSection.classList.add('hidden');
+      streetInput.required = false;
+    }
+  }
+
+  const badge = document.getElementById('checkout-mode-badge');
+  if (badge) {
+    badge.textContent = isDelivery ? 'LOCAL JURIEN BAY DELIVERY' : 'TAKEAWAY (PICKUP)';
+  }
+
+  renderCart();
+}
+
+function renderCart() {
+  const subtotal = getSubtotal();
+  const fee = getDeliveryFee();
+  const total = getTotal();
+  const count = getItemCount();
+
+  const pill = document.getElementById('bag-count-pill');
+  if (pill) pill.textContent = `${count} ITEM${count === 1 ? '' : 'S'}`;
+
+  // Build items HTML
+  const emptyHtml = `<div class="text-on-surface-variant font-label-bold text-xs text-center py-8">YOUR BAG IS EMPTY.<br/>SELECT DISHES TO START YOUR ORDER.</div>`;
+  const itemsHtml = cart.length === 0 ? emptyHtml : cart.map((item, idx) => {
+    const lineTotal = (item.price * item.qty).toFixed(2);
+    return `
+    <div class="flex justify-between items-center p-3 border-2 border-border-dark bg-surface-muted gap-2">
+      <div class="flex-1 min-w-0">
+        <h4 class="font-headline text-lg uppercase text-primary truncate leading-tight">${escapeHtml(item.name)}</h4>
+        <span class="font-label-bold text-xs text-on-surface-variant">$${item.price.toFixed(2)} ea</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center border border-border-dark bg-surface">
+          <button type="button" onclick="adjustQty(${item.id}, -1)" class="w-6 h-6 flex items-center justify-center font-bold text-sm hover:bg-surface-muted">&minus;</button>
+          <span class="w-7 text-center font-label-bold text-xs font-black">${item.qty}</span>
+          <button type="button" onclick="adjustQty(${item.id}, 1)" class="w-6 h-6 flex items-center justify-center font-bold text-sm hover:bg-surface-muted">&plus;</button>
+        </div>
+        <span class="font-headline text-lg text-flame-red w-16 text-right">$${lineTotal}</span>
+        <button type="button" onclick="removeFromCart(${item.id})" class="text-on-surface-variant hover:text-flame-red p-1 text-base leading-none" title="Remove">&times;</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Update Desktop sidebar
+  const cartItems = document.getElementById('cart-items');
+  if (cartItems) cartItems.innerHTML = itemsHtml;
+  const subEl = document.getElementById('cart-subtotal');
+  if (subEl) subEl.textContent = '$' + subtotal.toFixed(2);
+  const feeLabel = document.getElementById('fee-label');
+  if (feeLabel) feeLabel.textContent = orderType === 'pickup' ? 'PICKUP' : 'DELIVERY FEE';
+  const feeEl = document.getElementById('cart-delivery-fee');
+  if (feeEl) feeEl.textContent = fee === 0 ? 'FREE ($0.00)' : '$' + fee.toFixed(2);
+  const totEl = document.getElementById('cart-total');
+  if (totEl) totEl.textContent = '$' + total.toFixed(2);
+
+  // Update Mobile drawer
+  const drawerItems = document.getElementById('drawer-cart-items');
+  if (drawerItems) drawerItems.innerHTML = itemsHtml;
+  const dSub = document.getElementById('drawer-subtotal');
+  if (dSub) dSub.textContent = '$' + subtotal.toFixed(2);
+  const dFeeLabel = document.getElementById('drawer-fee-label');
+  if (dFeeLabel) dFeeLabel.textContent = orderType === 'pickup' ? 'PICKUP' : 'DELIVERY FEE';
+  const dFee = document.getElementById('drawer-delivery-fee');
+  if (dFee) dFee.textContent = fee === 0 ? 'FREE ($0.00)' : '$' + fee.toFixed(2);
+  const dTot = document.getElementById('drawer-total');
+  if (dTot) dTot.textContent = '$' + total.toFixed(2);
+
+  // Update Mobile FAB bar
+  const fabBadge = document.getElementById('fabBadge');
+  if (fabBadge) fabBadge.textContent = count;
+  const fabTotal = document.getElementById('fabTotal');
+  if (fabTotal) fabTotal.textContent = '$' + total.toFixed(2);
+
+  // Update Checkout modal total
+  const modalTot = document.getElementById('checkout-total');
+  if (modalTot) modalTot.textContent = '$' + total.toFixed(2);
+
+  saveCartToStorage();
+}
+
+function adjustQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty = Math.min(20, item.qty + delta);
+  if (item.qty <= 0) {
+    cart = cart.filter(i => i.id !== id);
+  }
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  renderCart();
+}
+
+// Add to Cart handler on buttons
+document.querySelectorAll('.add-to-cart').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const id = Number(this.dataset.id);
+    const name = this.dataset.name;
+    const price = parseFloat(this.dataset.price);
+    const existing = cart.find(i => i.id === id);
+    if (existing) {
+      existing.qty = Math.min(20, existing.qty + 1);
+    } else {
+      cart.push({ id, name, price, qty: 1 });
+    }
+    renderCart();
+
+    const origHTML = this.innerHTML;
+    this.innerHTML = '<span class="material-symbols-outlined text-base">check</span> Added!';
+    this.classList.add('bg-wasabi-green');
+    this.classList.remove('bg-flame-red');
+    const self = this;
+    setTimeout(() => {
+      self.innerHTML = origHTML;
+      self.classList.remove('bg-wasabi-green');
+      self.classList.add('bg-flame-red');
+    }, 800);
+  });
+});
+
+// Category Filters
+document.querySelectorAll('#category-filters button').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('#category-filters button').forEach(b => {
+      b.className = 'bg-surface text-primary border-2 border-border-dark px-6 py-2.5 font-headline text-lg hover:bg-surface-muted transition-all';
+    });
+    this.className = 'bg-primary text-white border-2 border-border-dark px-6 py-2.5 font-headline text-lg neo-shadow-sm neo-active transition-all';
+    const cat = this.dataset.category;
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.style.display = (cat === 'all' || item.dataset.category === cat) ? '' : 'none';
+    });
+  });
+});
+
+// Cart Drawer
+const cartDrawer = document.getElementById('cartDrawer');
+const cartDrawerBackdrop = document.getElementById('cartDrawerBackdrop');
+
+function openCartDrawer() {
+  if (cartDrawer && cartDrawerBackdrop) {
+    cartDrawer.classList.add('open');
+    cartDrawerBackdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeCartDrawer() {
+  if (cartDrawer && cartDrawerBackdrop) {
+    cartDrawer.classList.remove('open');
+    cartDrawerBackdrop.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+function toggleCartDrawer() {
+  if (cartDrawer && cartDrawer.classList.contains('open')) {
+    closeCartDrawer();
+  } else {
+    openCartDrawer();
+  }
+}
+
+// Checkout Modal
+const checkoutModal = document.getElementById('checkoutModal');
+function openCheckoutModal() {
+  if (cart.length === 0) {
+    alert('Your bag is currently empty! Please select dishes first.');
+    return;
+  }
+  closeCartDrawer();
+  renderCart();
+  if (checkoutModal) {
+    checkoutModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+document.getElementById('closeCheckoutBtn')?.addEventListener('click', function() {
+  if (checkoutModal) checkoutModal.classList.add('hidden');
+  document.body.style.overflow = '';
+});
+
+// Submit Order Form
+document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const form = this;
+  const name = form.elements['name'].value.trim();
+  const email = form.elements['email'].value.trim();
+  const phone = form.elements['phone'].value.trim();
+  const notes = form.elements['notes'].value.trim();
+
+  let street = null, suburb = null, postcode = null;
+  if (orderType === 'delivery') {
+    street = form.elements['street'].value.trim();
+    suburb = form.elements['suburb'].value.trim();
+    postcode = form.elements['postcode'].value.trim();
+    if (!street || !suburb || !postcode) {
+      alert('Please enter your full delivery address.');
+      return;
+    }
+  }
+
+  const btn = document.getElementById('placeOrderBtn');
+  btn.innerHTML = '<span class="spinner"></span> TRANSMITTING TO WOK KITCHEN...';
+  btn.disabled = true;
+
+  const subtotal = getSubtotal();
+  const deliveryFee = getDeliveryFee();
+  const orderTotal = subtotal + deliveryFee;
+  const paymentMethod = form.elements['paymentMethod'].value === 'card' ? 'card' : 'cash';
+
+  fetch('/api/v1/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      customer_name: name,
+      customer_email: email,
+      customer_phone: phone,
+      items: cart.map(i => ({ id: i.id, qty: i.qty })),
+      order_type: orderType,
+      payment_method: paymentMethod,
+      special_notes: notes,
+      delivery_street: street,
+      delivery_suburb: suburb,
+      delivery_postcode: postcode
+    })
+  })
+  .then(r => r.json().then(data => ({ status: r.status, body: data })))
+  .then(({ status, body }) => {
+    if (body.success) {
+      cart = [];
+      saveCartToStorage();
+      renderCart();
+
+      // Show instant confirmation inside modal
+      const modalBox = checkoutModal.querySelector('div');
+      modalBox.innerHTML = `
+        <div class="text-center py-6">
+          <div class="w-16 h-16 bg-wasabi-green text-white rounded-full mx-auto flex items-center justify-center font-black text-3xl mb-4 border-3 border-border-dark neo-shadow-sm">
+            &#10003;
+          </div>
+          <span class="inline-block bg-flame-red text-white font-label-bold text-xs uppercase px-3 py-1 mb-2 border-2 border-border-dark">ORDER RECEIVED</span>
+          <h2 class="font-headline text-4xl uppercase text-primary mb-2">ORDER #${body.id}</h2>
+          <p class="font-body-md text-sm text-on-surface-variant max-w-sm mx-auto mb-6">
+            Thank you, ${escapeHtml(name)}! Your order has been sent to the wok line at our Jurien Bay kitchen. We will confirm it shortly.
+          </p>
+          <div class="bg-surface-muted border-2 border-border-dark p-4 max-w-sm mx-auto mb-6 text-xs font-label-bold uppercase text-left space-y-1.5">
+            <div class="flex justify-between"><span>TYPE:</span><span class="text-primary font-black">${orderType.toUpperCase()}</span></div>
+            <div class="flex justify-between"><span>PAYMENT:</span><span class="text-primary font-black">${paymentMethod === 'card' ? 'CARD / EFTPOS ON ARRIVAL' : 'CASH ON ARRIVAL'}</span></div>
+            <div class="flex justify-between"><span>TOTAL DUE:</span><span class="text-flame-red font-black">$${orderTotal.toFixed(2)}</span></div>
+            <div class="flex justify-between"><span>ESTIMATED TIME:</span><span class="text-wasabi-green font-black">15&ndash;20 MINS</span></div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="${body.trackingPath}" class="bg-primary text-white border-2 border-border-dark py-3 px-6 font-headline text-xl uppercase neo-shadow-sm neo-active">
+              TRACK ORDER STATUS
+            </a>
+            <a href="/" class="bg-surface-muted text-primary border-2 border-border-dark py-3 px-6 font-label-bold text-xs uppercase neo-shadow-sm neo-active flex items-center justify-center">
+              RETURN HOME
+            </a>
+          </div>
+        </div>`;
+    } else {
+      alert(body.message || (body.errors ? body.errors.map(e => e.msg).join(', ') : 'Order failed. Please try again.'));
+      btn.innerHTML = '<span>PLACE ORDER NOW</span><span class="material-symbols-outlined">check_circle</span>';
+      btn.disabled = false;
+    }
+  })
+  .catch(() => {
+    alert('Network error. Please try again.');
+    btn.innerHTML = '<span>PLACE ORDER NOW</span><span class="material-symbols-outlined">check_circle</span>';
+    btn.disabled = false;
+  });
+});
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+  loadCartFromStorage();
+  renderCart();
+});
+</script>

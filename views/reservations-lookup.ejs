@@ -1,0 +1,104 @@
+<%- include('partials/header', { title: 'MANAGE RESERVATIONS | Everest Bay Wok & Grill — Jurien Bay' }) %>
+<%- include('partials/navbar', { currentPage: 'reservations' }) %>
+
+<main class="max-w-3xl mx-auto px-4 md:px-gutter py-10 md:py-16">
+  <div class="mb-8 border-b-border-width border-border-dark pb-6">
+    <div class="inline-block bg-flame-red text-white font-label-bold text-xs uppercase px-3 py-1 mb-2 border-2 border-border-dark neo-shadow-sm">
+      GUEST SELF-SERVICE
+    </div>
+    <h1 class="font-headline text-4xl sm:text-5xl uppercase text-primary leading-none">
+      MANAGE YOUR <span class="text-flame-red">BOOKING</span>
+    </h1>
+    <p class="font-body-md text-sm text-on-surface-variant mt-2">
+      Look up your table reservation with your email and reference number to view details or cancel.
+    </p>
+  </div>
+
+  <!-- Search Card -->
+  <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8 mb-8">
+    <h2 class="font-headline text-2xl uppercase text-primary mb-6 border-b-2 border-surface-container-high pb-3">
+      FIND YOUR RESERVATION
+    </h2>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="bg-flame-red text-white p-4 mb-6 border-2 border-border-dark font-label-bold text-xs uppercase neo-shadow-sm">
+        &times; <%= error %>
+      </div>
+    <% } %>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="bg-wasabi-green text-white p-4 mb-6 border-2 border-border-dark font-label-bold text-xs uppercase neo-shadow-sm">
+        &#10003; <%= success %>
+      </div>
+    <% } %>
+
+    <form action="/reservations/lookup" method="POST" class="flex flex-col gap-4">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-bold text-xs uppercase text-primary">Email Address</label>
+          <input name="email" type="email" value="<%= typeof searchEmail !== 'undefined' ? searchEmail : '' %>" class="border-2 border-border-dark p-3.5 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="name@domain.com"/>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-bold text-xs uppercase text-primary">Booking Reference Number</label>
+          <input name="reference_id" value="<%= typeof searchId !== 'undefined' ? searchId : '' %>" class="border-2 border-border-dark p-3.5 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="e.g. 1042"/>
+        </div>
+      </div>
+
+      <p class="font-body-md text-xs text-on-surface-variant">
+        Both details are required to protect your booking privacy.
+      </p>
+
+      <button type="submit" class="bg-primary text-white py-3.5 font-headline text-xl uppercase neo-shadow-sm neo-active hover:bg-flame-red transition-colors border-2 border-border-dark mt-2">
+        SEARCH RESERVATIONS
+      </button>
+    </form>
+  </div>
+
+  <!-- Search Results -->
+  <% if (typeof results !== 'undefined' && results && results.length > 0) { %>
+  <div class="space-y-6">
+    <h3 class="font-headline text-2xl uppercase text-primary">YOUR RESERVATIONS</h3>
+    <% results.forEach(function(r) { %>
+    <div class="bg-surface brutalist-border neo-shadow p-6">
+      <div class="flex justify-between items-start mb-4 border-b-2 border-surface-container-high pb-4">
+        <div>
+          <h4 class="font-headline text-2xl uppercase text-primary leading-tight"><%= r.customer_name %></h4>
+          <p class="font-label-bold text-xs text-on-surface-variant mt-1 uppercase">
+            BOOKING REF #<%= r.id %> &bull; <%= r.guest_count %> GUEST<%= r.guest_count > 1 ? 'S' : '' %>
+          </p>
+        </div>
+        <% var statusPill = {
+          pending: 'bg-wok-amber text-white border-border-dark',
+          confirmed: 'bg-wasabi-green text-white border-border-dark',
+          cancelled: 'bg-flame-red text-white border-border-dark'
+        }; %>
+        <span class="px-3 py-1 font-label-bold text-xs uppercase border-2 <%= statusPill[r.status] || 'bg-surface text-primary border-border-dark' %>">
+          <%= r.status.toUpperCase() %>
+        </span>
+      </div>
+
+      <div class="space-y-1 font-body-md text-sm text-primary mb-4">
+        <div><strong>Date &amp; Time:</strong> <%= formatPerthDateTime(r.reservation_datetime) %></div>
+        <div><strong>Venue:</strong> Everest Bay Wok &amp; Grill, Unit 1/12 Murray St, Jurien Bay</div>
+        <% if (r.special_notes) { %>
+          <div class="text-xs text-on-surface-variant mt-2"><strong>Notes:</strong> <%= r.special_notes %></div>
+        <% } %>
+      </div>
+
+      <% if (r.status === 'pending' || r.status === 'confirmed') { %>
+      <form action="/reservations/lookup/cancel/<%= r.id %>" method="POST" onsubmit="return confirm('Are you sure you want to cancel reservation #<%= r.id %>?')" class="pt-4 border-t border-surface-container-high">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+        <input type="hidden" name="email" value="<%= r.customer_email %>"/>
+        <button type="submit" class="bg-flame-red text-white px-5 py-2 font-label-bold text-xs uppercase border-2 border-border-dark neo-shadow-sm neo-active hover:bg-red-700 transition-colors">
+          CANCEL THIS RESERVATION
+        </button>
+      </form>
+      <% } %>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>

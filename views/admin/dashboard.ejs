@@ -1,0 +1,71 @@
+<%- include('../partials/admin-header') %>
+<main class="max-w-7xl mx-auto px-gutter py-margin">
+<div class="flex justify-between items-center mb-8">
+<h1 class="font-headline-xl text-headline-xl text-primary">ADMIN DASHBOARD</h1>
+<div class="flex gap-4 items-center">
+<a href="/admin/menu" class="bg-primary text-white px-6 py-3 font-label-bold border-border-width border-primary neo-shadow">MANAGE MENU</a>
+<form action="/admin/logout" method="POST" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"/><button type="submit" class="font-label-bold text-chilly-red">LOGOUT</button></form>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-8">
+<div class="bg-white border-border-width border-primary p-6 neo-shadow">
+<h3 class="font-headline-md text-headline-md text-primary"><%= menuCount %></h3>
+<p class="font-label-bold uppercase text-on-surface-variant">Menu Items</p>
+</div>
+<div class="bg-white border-border-width border-primary p-6 neo-shadow">
+<h3 class="font-headline-md text-headline-md text-primary"><%= pendingCount %></h3>
+<p class="font-label-bold uppercase text-on-surface-variant">Pending Reservations</p>
+</div>
+<div class="bg-white border-border-width border-primary p-6 neo-shadow">
+<h3 class="font-headline-md text-headline-md text-primary"><%= totalReservations %></h3>
+<p class="font-label-bold uppercase text-on-surface-variant">Upcoming Reservations</p>
+</div>
+</div>
+<h2 class="font-headline-lg text-headline-lg mb-6 uppercase">Reservation Ledger</h2>
+<div class="overflow-x-auto">
+<table class="w-full border-border-width border-primary bg-white">
+<thead class="bg-primary text-white">
+<tr class="font-label-bold">
+<th class="p-4 text-left">ID</th>
+<th class="p-4 text-left">Name</th>
+<th class="p-4 text-left">Guests</th>
+<th class="p-4 text-left">Date/Time</th>
+<th class="p-4 text-left">Status</th>
+<th class="p-4 text-left">Actions</th>
+</tr>
+</thead>
+<tbody>
+<% if (reservations.length === 0) { %>
+<tr><td colspan="6" class="p-8 text-center font-body-lg text-on-surface-variant">No reservations yet.</td></tr>
+<% } %>
+<% reservations.forEach(function(r) { %>
+<tr class="border-t-border-width border-primary">
+<td class="p-4 font-label-bold"><%= r.id %></td>
+<td class="p-4"><%= r.customer_name %></td>
+<td class="p-4"><%= r.guest_count %></td>
+<td class="p-4"><%= formatPerthDateTime(r.reservation_datetime) %></td>
+<td class="p-4"><span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2 py-1 font-label-bold text-xs"><%= r.status.toUpperCase() %></span></td>
+<td class="p-4 flex gap-2">
+<% if (r.status === 'pending') { %>
+<form action="/admin/reservation/status/<%= r.id %>" method="POST">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<input type="hidden" name="status" value="confirmed"/>
+<button type="submit" class="bg-[#22c55e] text-white px-3 py-1 font-label-bold text-xs border-2 border-black">CONFIRM</button>
+</form>
+<% } %>
+<% if (r.status !== 'cancelled') { %>
+<form action="/admin/reservation/status/<%= r.id %>" method="POST">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<input type="hidden" name="status" value="cancelled"/>
+<button type="submit" class="bg-chilly-red text-white px-3 py-1 font-label-bold text-xs border-2 border-black">CANCEL</button>
+</form>
+<% } %>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+</div>
+</main>
+</body>
+</html>

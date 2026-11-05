@@ -1,0 +1,24 @@
+<%- include('../partials/admin-header') %>
+<main class="flex items-center justify-center min-h-screen bg-background p-gutter">
+<div class="w-full max-w-md bg-white border-border-width border-primary p-8 neo-shadow">
+<h1 class="font-headline-xl text-headline-xl text-primary mb-2 text-center">CMS</h1>
+<p class="font-label-bold text-sm text-on-surface-variant text-center mb-8 uppercase">Everest Bay Admin Panel</p>
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="bg-error text-white p-4 mb-6 border-border-width border-primary font-label-bold text-sm"><%= error %></div>
+<% } %>
+<form action="/admin/login" method="POST" class="flex flex-col gap-6">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<div class="flex flex-col gap-2">
+<label class="font-label-bold uppercase text-xs text-on-surface-variant">Username</label>
+<input name="username" class="bg-surface-container-lowest border-border-width border-primary p-4 font-label-bold text-primary focus:outline-none focus:ring-0 focus:shadow-[4px_4px_0px_0px_#CD1C1B] transition-all" required/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-bold uppercase text-xs text-on-surface-variant">Password</label>
+<input type="password" name="password" class="bg-surface-container-lowest border-border-width border-primary p-4 font-label-bold text-primary focus:outline-none focus:ring-0 focus:shadow-[4px_4px_0px_0px_#CD1C1B] transition-all" required/>
+</div>
+<button type="submit" class="bg-primary text-white py-4 font-headline-md text-headline-md uppercase neo-shadow transition-all mt-4">LOGIN</button>
+</form>
+</div>
+</main>
+</body>
+</html>

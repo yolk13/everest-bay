@@ -1,0 +1,92 @@
+<%- include('../partials/admin-header') %>
+<main class="max-w-7xl mx-auto px-gutter py-margin">
+<div class="flex justify-between items-center mb-8">
+<h1 class="font-headline-xl text-headline-xl text-primary">ORDERS</h1>
+<div class="flex gap-2">
+  <a href="?filter=all" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-primary <%= filter === 'all' ? 'bg-primary text-white' : 'bg-white text-primary' %>">All</a>
+  <a href="?filter=pending" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-primary <%= filter === 'pending' ? 'bg-primary text-white' : 'bg-white text-primary' %>">Pending</a>
+  <a href="/admin/export/orders" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-black bg-secondary-container text-white">EXPORT CSV</a>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-border-width border-primary bg-white">
+<thead class="bg-primary text-white">
+<tr class="font-label-bold">
+<th class="p-4 text-left">ID</th>
+<th class="p-4 text-left">Customer</th>
+<th class="p-4 text-left">Items</th>
+<th class="p-4 text-left">Fulfilment</th>
+<th class="p-4 text-left">Total</th>
+<th class="p-4 text-left">Payment</th>
+<th class="p-4 text-left">Status</th>
+<th class="p-4 text-left">Date</th>
+<th class="p-4 text-left">Actions</th>
+</tr>
+</thead>
+<tbody>
+<% if (orders.length === 0) { %>
+<tr><td colspan="9" class="p-8 text-center font-body-lg text-on-surface-variant">No orders found.</td></tr>
+<% } %>
+<% orders.forEach(function(o) { %>
+<tr class="border-t-border-width border-primary">
+<td class="p-4 font-label-bold"><%= o.id %></td>
+<td class="p-4">
+  <span class="block font-label-bold"><%= o.customer_name %></span>
+  <span class="block text-xs text-on-surface-variant"><%= o.customer_email %></span>
+</td>
+<td class="p-4">
+  <% try { var items = JSON.parse(o.items); items.forEach(function(i) { %><span class="block text-xs"><%= i.name %> x<%= i.qty || 1 %></span><% }) } catch(e) { %><%= o.items %><% } %>
+</td>
+<td class="p-4 text-xs">
+  <span class="block uppercase font-label-bold"><%= o.order_type === 'pickup' ? 'Pickup' : 'Delivery' %></span>
+  <% if (o.delivery_street) { %><span class="block"><%= o.delivery_street %></span><span class="block text-on-surface-variant"><%= o.delivery_suburb %> <%= o.delivery_postcode %></span><% } else { %><span class="text-on-surface-variant italic">Counter pickup</span><% } %>
+</td>
+<td class="p-4 font-label-bold">$<%= Number(o.total).toFixed(2) %></td>
+<td class="p-4 text-xs">
+  <span class="block uppercase font-label-bold"><%= o.payment_method === 'card' ? 'Card / EFTPOS' : 'Cash' %></span>
+  <span class="block uppercase <%= o.payment_status === 'paid' ? 'text-green-700' : o.payment_status === 'refunded' ? 'text-blue-700' : 'text-amber-700' %>"><%= o.payment_status || 'unpaid' %></span>
+  <% if (o.payment_status !== 'paid') { %>
+  <form action="/admin/orders/payment/<%= o.id %>" method="POST" class="mt-1">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <input type="hidden" name="payment_status" value="paid"/>
+    <button type="submit" class="bg-[#22c55e] text-white px-2 py-0.5 font-label-bold text-[10px] border border-black uppercase">Mark Paid</button>
+  </form>
+  <% } %>
+</td>
+<td class="p-4">
+<% if (o.status === 'pending') { %><span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2 py-1 font-label-bold text-xs border-2 border-primary"><%= o.status.toUpperCase() %></span><% } %>
+<% if (o.status === 'confirmed') { %><span class="bg-[#22c55e] text-white px-2 py-1 font-label-bold text-xs border-2 border-black"><%= o.status.toUpperCase() %></span><% } %>
+<% if (o.status === 'cancelled') { %><span class="bg-chilly-red text-white px-2 py-1 font-label-bold text-xs border-2 border-black"><%= o.status.toUpperCase() %></span><% } %>
+</td>
+<td class="p-4 text-xs"><%= formatPerthDateTime(o.created_at) %></td>
+<td class="p-4 flex gap-2">
+<% if (o.status === 'pending') { %>
+<form action="/admin/orders/status/<%= o.id %>" method="POST">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<input type="hidden" name="status" value="confirmed"/>
+<button type="submit" class="bg-[#22c55e] text-white px-3 py-1 font-label-bold text-xs border-2 border-black">CONFIRM</button>
+</form>
+<form action="/admin/orders/status/<%= o.id %>" method="POST">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<input type="hidden" name="status" value="cancelled"/>
+<button type="submit" class="bg-chilly-red text-white px-3 py-1 font-label-bold text-xs border-2 border-black">CANCEL</button>
+</form>
+<% } else { %>
+<span class="font-label-bold text-xs text-on-surface-variant uppercase">—</span>
+<% } %>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+</div>
+<% if (totalPages > 1) { %>
+<div class="flex justify-center items-center gap-2 mt-8">
+<% for (var i = 1; i <= totalPages; i++) { %>
+<a href="?filter=<%= filter %>&page=<%= i %>" class="px-4 py-2 font-label-bold text-xs border-2 border-primary <%= i === page ? 'bg-primary text-white' : 'bg-white text-primary' %>"><%= i %></a>
+<% } %>
+</div>
+<% } %>
+</main>
+</body>
+</html>

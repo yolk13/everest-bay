@@ -1,0 +1,104 @@
+<footer class="bg-primary text-white w-full mt-auto border-t-4 border-border-dark">
+  <!-- Top Highlight Bar -->
+  <div class="border-b-2 border-white/10 bg-[#17191E] py-4 px-4 md:px-gutter">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-label-bold uppercase">
+      <div class="flex items-center gap-2 text-wasabi-green">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-wasabi-green animate-pulse"></span>
+        <span>Kitchen Open Daily 6:00 AM &ndash; 9:00 PM (Breakfast 6&ndash;11am &bull; Wok & Grill All Day)</span>
+      </div>
+      <div class="flex items-center gap-4 text-on-primary-container">
+        <a href="tel:+61896522114" class="hover:text-flame-red transition-colors flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">call</span> (08) 9652 2114
+        </a>
+        <span>&bull;</span>
+        <a href="https://maps.google.com/?q=Unit+1/12+Murray+St+Jurien+Bay+WA+6516" target="_blank" rel="noopener noreferrer" class="hover:text-flame-red transition-colors flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">location_on</span> Jurien Bay, WA
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Footer Content -->
+  <div class="py-12 px-4 md:px-gutter max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+      <!-- Col 1: Brand Info -->
+      <div class="md:col-span-5 flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <img src="/images/Everest%20Bay%20logo%20transparent.png" alt="Everest Bay" class="h-14 brightness-0 invert"/>
+          <div>
+            <span class="font-headline text-2xl tracking-tight text-white block">EVEREST BAY</span>
+            <span class="font-label-bold text-xs tracking-widest text-secondary block">WOK &amp; GRILL &bull; JURIEN BAY</span>
+          </div>
+        </div>
+        <p class="font-body-md text-sm text-neutral-300 max-w-sm">
+          High-heat wok alchemy meets the rugged Turquoise Coast of Western Australia. Authentic Asian stir-fry, hand-pulled noodles, and fresh coastal grill.
+        </p>
+        <div class="pt-2">
+          <a href="/order" class="inline-block bg-flame-red text-white border-2 border-white px-5 py-2.5 font-label-bold text-xs uppercase neo-shadow-sm neo-active transition-all">
+            Order Takeaway &amp; Delivery
+          </a>
+        </div>
+      </div>
+
+      <!-- Col 2: Navigation -->
+      <div class="md:col-span-3 flex flex-col gap-2.5">
+        <h4 class="font-headline text-lg uppercase tracking-wider text-wok-amber mb-2">Explore</h4>
+        <a href="/menu" class="font-label-bold text-xs uppercase text-neutral-300 hover:text-white transition-colors">Our Full Menu</a>
+        <a href="/order" class="font-label-bold text-xs uppercase text-neutral-300 hover:text-white transition-colors">Order Online</a>
+        <a href="/reservations" class="font-label-bold text-xs uppercase text-neutral-300 hover:text-white transition-colors">Book a Table</a>
+        <a href="/reservations/lookup" class="font-label-bold text-xs uppercase text-neutral-300 hover:text-white transition-colors">Manage Your Booking</a>
+        <a href="/gallery" class="font-label-bold text-xs uppercase text-neutral-300 hover:text-white transition-colors">Wall of Flame (Gallery)</a>
+        <a href="/contact" class="font-label-bold text-xs uppercase text-neutral-300 hover:text-white transition-colors">Contact &amp; Location</a>
+        <a href="/privacy" class="font-label-bold text-xs uppercase text-neutral-300 hover:text-white transition-colors">Privacy Policy</a>
+        <a href="/terms" class="font-label-bold text-xs uppercase text-neutral-300 hover:text-white transition-colors">Terms &amp; Conditions</a>
+      </div>
+
+      <!-- Col 3: Hours & Location Details -->
+      <div class="md:col-span-4 flex flex-col gap-3">
+        <h4 class="font-headline text-lg uppercase tracking-wider text-wok-amber mb-2">Visit Us</h4>
+        <address class="not-italic font-body-md text-sm text-neutral-300 leading-relaxed">
+          Unit 1/12 Murray Street<br/>
+          Jurien Bay, WA 6516, Australia<br/>
+          <span class="text-xs text-neutral-400">Convenient parking available on Murray St</span>
+        </address>
+        <div class="pt-2 space-y-1 text-xs text-neutral-300 font-label-bold">
+          <div><strong class="text-white">BREAKFAST:</strong> 6:00 AM &ndash; 11:00 AM</div>
+          <div><strong class="text-white">WOK &amp; GRILL:</strong> 11:00 AM &ndash; 9:00 PM DAILY</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright & Social -->
+    <div class="border-t border-white/15 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-label-bold text-neutral-400">
+      <p>&copy; 2026 EVEREST BAY WOK &amp; GRILL &bull; JURIEN BAY, WA</p>
+      <div class="flex gap-4 items-center">
+        <a href="https://maps.google.com/?q=Unit+1/12+Murray+St+Jurien+Bay+WA+6516" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" title="Google Maps Directions">
+          <span class="material-symbols-outlined text-lg">explore</span>
+        </a>
+        <a href="tel:+61896522114" class="hover:text-white transition-colors" title="Call Restaurant">
+          <span class="material-symbols-outlined text-lg">call</span>
+        </a>
+        <a href="mailto:everestbayjurien@gmail.com" class="hover:text-white transition-colors" title="Email Us">
+          <span class="material-symbols-outlined text-lg">mail</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Global tactile button handler
+document.querySelectorAll('.neo-active').forEach(btn => {
+  btn.addEventListener('mousedown', function() {
+    this.style.transform = 'translate(3px, 3px)';
+  });
+  btn.addEventListener('mouseup', function() {
+    this.style.transform = '';
+  });
+  btn.addEventListener('mouseleave', function() {
+    this.style.transform = '';
+  });
+});
+</script>
+</body>
+</html>

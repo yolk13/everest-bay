@@ -1,0 +1,131 @@
+<%- include('partials/header', { title: 'ORDER TRACKING #' + order.id + ' | Everest Bay' }) %>
+<%- include('partials/navbar', { currentPage: 'order' }) %>
+
+<main class="max-w-3xl mx-auto px-4 md:px-gutter py-10 md:py-16">
+  <div class="mb-8 border-b-border-width border-border-dark pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <div class="inline-block bg-flame-red text-white font-label-bold text-xs uppercase px-3 py-1 mb-2 border-2 border-border-dark neo-shadow-sm">
+        LIVE ORDER STATUS
+      </div>
+      <h1 class="font-headline text-4xl sm:text-5xl uppercase text-primary leading-none">
+        ORDER <span class="text-flame-red">#<%= order.id %></span>
+      </h1>
+    </div>
+    <a href="/order" class="font-label-bold text-xs uppercase text-primary underline hover:text-flame-red transition-colors">
+      &larr; Order more items
+    </a>
+  </div>
+
+  <!-- Status Card -->
+  <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8 mb-8">
+    <div class="flex justify-between items-center mb-6 border-b-2 border-surface-container-high pb-4">
+      <h2 class="font-headline text-2xl uppercase text-primary">CURRENT STATUS</h2>
+      <% var statusPill = {
+        pending: 'bg-wok-amber text-white border-border-dark',
+        confirmed: 'bg-wasabi-green text-white border-border-dark',
+        cancelled: 'bg-flame-red text-white border-border-dark'
+      }; %>
+      <span class="px-4 py-1.5 font-label-bold text-xs uppercase border-2 neo-shadow-sm <%= statusPill[order.status] || 'bg-surface text-primary border-border-dark' %>">
+        <%= order.status.toUpperCase() %>
+      </span>
+    </div>
+
+    <!-- Stepper Tracker -->
+    <div class="space-y-6">
+      <div class="flex gap-4 items-center">
+        <div class="w-10 h-10 rounded-full bg-wasabi-green text-white flex items-center justify-center font-black text-lg border-2 border-border-dark neo-shadow-sm shrink-0">
+          &#10003;
+        </div>
+        <div>
+          <p class="font-headline text-xl uppercase text-primary leading-tight">1. Order Placed</p>
+          <p class="font-body-md text-xs text-on-surface-variant"><%= createdAtLabel %></p>
+        </div>
+      </div>
+
+      <div class="flex gap-4 items-center <%= order.status === 'pending' ? 'opacity-50' : '' %>">
+        <div class="w-10 h-10 rounded-full <%= order.status === 'confirmed' ? 'bg-wasabi-green text-white' : order.status === 'cancelled' ? 'bg-flame-red text-white' : 'bg-surface-muted text-primary' %> flex items-center justify-center font-black text-lg border-2 border-border-dark neo-shadow-sm shrink-0">
+          <%= order.status === 'cancelled' ? '&#10007;' : order.status === 'confirmed' ? '&#10003;' : '2' %>
+        </div>
+        <div>
+          <p class="font-headline text-xl uppercase text-primary leading-tight">
+            <%= order.status === 'cancelled' ? '2. Order Cancelled' : '2. Wok Cooking & Confirmed' %>
+          </p>
+          <p class="font-body-md text-xs text-on-surface-variant">
+            <%= order.status === 'confirmed' ? 'Your order is being fired at 800°F on the wok line.' : 'Awaiting confirmation from Jurien Bay kitchen staff.' %>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Details Card -->
+  <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8 mb-8">
+    <h2 class="font-headline text-2xl uppercase text-primary mb-6 border-b-2 border-surface-container-high pb-4">
+      ORDER SUMMARY
+    </h2>
+    <div class="space-y-3 mb-6">
+      <% items.forEach(function(item) { %>
+      <div class="flex justify-between items-center border-b border-surface-container-high pb-3">
+        <div>
+          <span class="font-headline text-lg uppercase text-primary"><%= item.name %></span>
+          <span class="font-label-bold text-xs text-on-surface-variant block">Qty: <%= item.qty || 1 %></span>
+        </div>
+        <span class="font-headline text-lg text-primary">$<%= (item.price * (item.qty || 1)).toFixed(2) %></span>
+      </div>
+      <% }) %>
+    </div>
+
+    <div class="space-y-2 pt-4 border-t-2 border-border-dark font-label-bold text-sm">
+      <div class="flex justify-between text-on-surface-variant">
+        <span>SUBTOTAL</span>
+        <span class="text-primary font-bold">$<%= order.subtotal.toFixed(2) %></span>
+      </div>
+      <div class="flex justify-between text-on-surface-variant">
+        <span><%= order.order_type === 'pickup' ? 'PICKUP' : 'DELIVERY FEE' %></span>
+        <span class="text-primary font-bold"><%= Number(order.delivery_fee) === 0 ? 'FREE ($0.00)' : '$' + Number(order.delivery_fee).toFixed(2) %></span>
+      </div>
+      <div class="flex justify-between font-headline text-2xl pt-2 border-t border-surface-container-high text-primary">
+        <span>TOTAL</span>
+        <span class="text-flame-red">$<%= Number(order.total).toFixed(2) %></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Card -->
+  <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8 mb-8">
+    <h2 class="font-headline text-2xl uppercase text-primary mb-4 border-b-2 border-surface-container-high pb-4">
+      PAYMENT ON <%= order.order_type === 'pickup' ? 'PICKUP' : 'DELIVERY' %>
+    </h2>
+    <div class="flex justify-between items-center font-label-bold text-sm">
+      <span class="text-on-surface-variant uppercase"><%= order.payment_method === 'card' ? 'Card / EFTPOS' : 'Cash' %></span>
+      <span class="px-3 py-1 border-2 border-border-dark uppercase <%= order.payment_status === 'paid' ? 'bg-wasabi-green text-white' : 'bg-wok-amber text-white' %>">
+        <%= order.payment_status === 'paid' ? 'PAID' : 'DUE ON ARRIVAL' %>
+      </span>
+    </div>
+  </div>
+
+  <!-- Destination Address Card -->
+  <% if (order.delivery_street) { %>
+  <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8">
+    <h2 class="font-headline text-2xl uppercase text-primary mb-4 border-b-2 border-surface-container-high pb-4">
+      DELIVERY DESTINATION
+    </h2>
+    <address class="not-italic font-body-md text-base text-primary">
+      <%= order.delivery_street %><br/>
+      <%= order.delivery_suburb %> <%= order.delivery_postcode %>
+    </address>
+  </div>
+  <% } else { %>
+  <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8">
+    <h2 class="font-headline text-2xl uppercase text-primary mb-2 border-b-2 border-surface-container-high pb-3">
+      PICKUP LOCATION
+    </h2>
+    <address class="not-italic font-body-md text-base text-primary">
+      Unit 1 / 12 Murray St, Jurien Bay WA 6516<br/>
+      <span class="text-xs text-on-surface-variant font-label-bold uppercase">Ready at the counter in approx. 15-20 mins</span>
+    </address>
+  </div>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>

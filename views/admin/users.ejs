@@ -1,0 +1,74 @@
+<%- include('../partials/admin-header') %>
+<main class="max-w-7xl mx-auto px-gutter py-margin">
+<div class="flex justify-between items-center mb-8">
+<h1 class="font-headline-xl text-headline-xl text-primary">USER MANAGEMENT</h1>
+</div>
+
+<div class="bg-white border-border-width border-primary p-6 neo-shadow mb-8">
+<h2 class="font-headline-md text-headline-md mb-6 uppercase">Add User</h2>
+<% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+<div class="bg-error text-white p-4 mb-4 border-2 border-primary font-label-bold text-sm"><% errors.forEach(function(e) { %><p><%= e %></p><% }) %></div>
+<% } %>
+<form action="/admin/users/create" method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Username</label><input name="username" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Email</label><input name="email" type="email" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Password</label><input name="password" type="password" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Role</label><select name="role" class="border-2 border-primary p-3 font-label-bold"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>
+<div class="md:col-span-4">
+<button type="submit" class="bg-primary text-white px-8 py-4 font-headline-md border-2 border-black neo-shadow">ADD USER</button>
+</div>
+</form>
+</div>
+
+<div class="bg-white border-border-width border-primary p-6 neo-shadow mb-8">
+<h2 class="font-headline-md text-headline-md mb-6 uppercase">Change My Password</h2>
+<form action="/admin/password" method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Current Password</label><input name="current_password" type="password" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">New Password</label><input name="new_password" type="password" minlength="12" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Confirm New Password</label><input name="confirm_password" type="password" minlength="12" class="border-2 border-primary p-3 font-label-bold" required/></div>
+<div class="md:col-span-4"><button type="submit" class="bg-primary text-white px-8 py-4 font-headline-md border-2 border-black neo-shadow">UPDATE PASSWORD</button></div>
+</form>
+</div>
+
+<h2 class="font-headline-lg text-headline-lg mb-6 uppercase">Staff Accounts</h2>
+<div class="overflow-x-auto">
+<table class="w-full border-border-width border-primary bg-white">
+<thead class="bg-primary text-white">
+<tr class="font-label-bold">
+<th class="p-4 text-left">ID</th>
+<th class="p-4 text-left">Username</th>
+<th class="p-4 text-left">Email</th>
+<th class="p-4 text-left">Role</th>
+<th class="p-4 text-left">Created</th>
+<th class="p-4 text-left">Actions</th>
+</tr>
+</thead>
+<tbody>
+<% if (users.length === 0) { %>
+<tr><td colspan="6" class="p-8 text-center font-body-lg text-on-surface-variant">No users found.</td></tr>
+<% } %>
+<% users.forEach(function(u) { %>
+<tr class="border-t-border-width border-primary">
+<td class="p-4 font-label-bold"><%= u.id %></td>
+<td class="p-4 font-label-bold"><%= u.username %></td>
+<td class="p-4"><%= u.email %></td>
+<td class="p-4"><span class="<%= u.role === 'admin' ? 'bg-chilly-red text-white' : 'bg-tertiary-fixed text-on-tertiary-fixed-variant' %> px-2 py-1 font-label-bold text-xs border-2 border-primary"><%= u.role.toUpperCase() %></span></td>
+<td class="p-4 text-xs"><%= new Date(u.created_at).toLocaleString() %></td>
+<td class="p-4">
+<% if (u.id !== 1) { %>
+<form action="/admin/users/delete/<%= u.id %>" method="POST" onsubmit="return confirm('Delete this user?')" style="display:inline">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<button type="submit" class="bg-chilly-red text-white px-3 py-1 font-label-bold text-xs border-2 border-black">DELETE</button>
+</form>
+<% } %>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<%- include('partials/header', { title: 'CONTACT & LOCATION | Everest Bay Wok & Grill — Jurien Bay' }) %>
+<%- include('partials/navbar', { currentPage: 'contact' }) %>
+
+<main class="max-w-7xl mx-auto px-4 md:px-gutter py-10 md:py-16">
+  <div class="mb-10 border-b-border-width border-border-dark pb-8">
+    <div class="inline-block bg-flame-red text-white font-label-bold text-xs uppercase px-3 py-1 mb-3 border-2 border-border-dark neo-shadow-sm">
+      GET IN TOUCH
+    </div>
+    <h1 class="font-headline text-4xl sm:text-6xl uppercase text-primary leading-none">
+      LOCATION &amp; <span class="text-flame-red">CONTACT</span>
+    </h1>
+    <p class="font-body-md text-base sm:text-lg text-on-surface-variant max-w-2xl mt-3">
+      Have a question about allergens, large catering orders, or private dining? Reach out directly to our Jurien Bay kitchen crew.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Location Card -->
+    <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center gap-2 mb-6 text-flame-red">
+          <span class="material-symbols-outlined text-4xl">location_on</span>
+          <h3 class="font-headline text-3xl uppercase text-primary">OUR LOCATION</h3>
+        </div>
+
+        <address class="not-italic font-headline text-2xl mb-6 leading-snug text-primary">
+          UNIT 1 / 12 MURRAY ST<br/>
+          JURIEN BAY, WA 6516<br/>
+          AUSTRALIA
+        </address>
+
+        <div class="space-y-4 font-label-bold text-xs sm:text-sm uppercase text-on-surface-variant">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-flame-red text-xl">call</span>
+            <a href="tel:+61896522114" class="text-primary hover:text-flame-red transition-colors font-bold">+61 8 9652 2114</a>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-flame-red text-xl">mail</span>
+            <a href="mailto:everestbayjurien@gmail.com" class="text-primary hover:text-flame-red transition-colors font-bold normal-case">everestbayjurien@gmail.com</a>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-flame-red text-xl">schedule</span>
+            <div>
+              <div class="text-primary font-bold">Mon &ndash; Sun: 6:00 AM &ndash; 9:00 PM</div>
+              <div class="text-[11px] text-on-surface-variant normal-case">Breakfast 6&ndash;11am &bull; Wok &amp; Grill 11am&ndash;9pm</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 border-t-2 border-surface-container-high mt-8">
+        <a href="https://maps.google.com/?q=Unit+1/12+Murray+St+Jurien+Bay+WA+6516" target="_blank" rel="noopener noreferrer" class="block w-full bg-primary text-white border-2 border-border-dark py-3.5 px-4 font-headline text-xl uppercase text-center neo-shadow-sm neo-active hover:bg-flame-red transition-colors">
+          OPEN GOOGLE MAPS DIRECTIONS
+        </a>
+      </div>
+    </div>
+
+    <!-- Contact Form Card -->
+    <div class="bg-surface brutalist-border neo-shadow p-6 sm:p-8">
+      <div class="flex items-center gap-2 mb-6 text-wok-amber">
+        <span class="material-symbols-outlined text-4xl">send</span>
+        <h3 class="font-headline text-3xl uppercase text-primary">SEND A MESSAGE</h3>
+      </div>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div id="contact-alert" class="bg-wasabi-green text-white p-4 mb-6 border-2 border-border-dark font-label-bold text-xs uppercase neo-shadow-sm">
+          &#10003; <%= success %>
+        </div>
+      <% } %>
+
+      <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+        <div id="contact-alert" class="bg-flame-red text-white p-4 mb-6 border-2 border-border-dark font-label-bold text-xs uppercase neo-shadow-sm">
+          <% errors.forEach(function(e) { %><p>&times; <%= e %></p><% }) %>
+        </div>
+      <% } %>
+
+      <form action="/contact" method="POST" class="flex flex-col gap-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+        
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-bold text-xs uppercase text-primary">Full Name *</label>
+          <input name="name" class="border-2 border-border-dark p-3.5 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="e.g. Maya Chen" required/>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-bold text-xs uppercase text-primary">Email Address *</label>
+          <input name="email" type="email" class="border-2 border-border-dark p-3.5 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="name@domain.com" required/>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-bold text-xs uppercase text-primary">Your Message *</label>
+          <textarea name="message" rows="4" class="border-2 border-border-dark p-3.5 font-label-bold text-sm bg-surface-container-low focus:outline-none focus:border-flame-red" placeholder="How can we help you?" required></textarea>
+        </div>
+
+        <button type="submit" class="bg-flame-red text-white py-4 font-headline text-2xl uppercase border-3 border-border-dark neo-shadow neo-active hover:bg-red-700 transition-colors mt-2">
+          SEND MESSAGE NOW
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
+
+<script>
+const alertEl = document.querySelector('#contact-alert');
+if (alertEl) {
+  setTimeout(() => {
+    alertEl.style.opacity = '0';
+    alertEl.style.transition = 'opacity 0.5s';
+    setTimeout(() => alertEl.remove(), 500);
+  }, 5000);
+}
+</script>

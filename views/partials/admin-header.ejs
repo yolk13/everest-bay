@@ -1,0 +1,35 @@
+<%- include('header') %>
+<% if (typeof flash !== 'undefined' && flash) { %>
+<div id="flash-toast" class="fixed top-20 right-4 z-[9999] px-6 py-3 border-2 border-border-dark font-headline text-lg uppercase neo-shadow <%= flash.type === 'success' ? 'bg-wasabi-green text-white' : 'bg-flame-red text-white' %>">
+  <%= flash.message %>
+</div>
+<script>
+setTimeout(function() {
+  var el = document.getElementById('flash-toast');
+  if (el) { el.style.opacity = '0'; el.style.transition = 'opacity 0.5s'; setTimeout(function() { el.remove(); }, 500); }
+}, 4000);
+</script>
+<% } %>
+<header class="bg-primary text-white w-full sticky top-0 z-50 border-b-border-width border-border-dark shadow-[0px_4px_0px_0px_rgba(17,18,21,1)]">
+  <div class="flex justify-between items-center px-4 md:px-gutter py-3 w-full max-w-7xl mx-auto gap-4">
+    <a href="/admin/dashboard" class="flex items-center gap-2 shrink-0">
+      <img src="/images/Everest%20Bay%20logo%20transparent.png" alt="Everest Bay" class="h-7 brightness-0 invert"/>
+      <span class="font-headline text-xl tracking-tight text-white">CMS</span>
+    </a>
+    <div class="flex gap-2 sm:gap-4 items-center overflow-x-auto py-1 scrollbar-none">
+      <a href="/admin/dashboard" class="font-label-bold text-xs uppercase hover:text-wok-amber transition-colors whitespace-nowrap">Dashboard</a>
+      <a href="/admin/orders" class="font-label-bold text-xs uppercase hover:text-wok-amber transition-colors whitespace-nowrap">Orders</a>
+      <a href="/admin/reservations" class="font-label-bold text-xs uppercase hover:text-wok-amber transition-colors whitespace-nowrap">Reservations</a>
+      <a href="/admin/menu" class="font-label-bold text-xs uppercase hover:text-wok-amber transition-colors whitespace-nowrap">Menu</a>
+      <a href="/admin/capacity" class="font-label-bold text-xs uppercase hover:text-wok-amber transition-colors whitespace-nowrap">Capacity</a>
+      <a href="/admin/gallery" class="font-label-bold text-xs uppercase hover:text-wok-amber transition-colors whitespace-nowrap">Gallery</a>
+      <a href="/admin/messages" class="font-label-bold text-xs uppercase hover:text-wok-amber transition-colors whitespace-nowrap">Messages</a>
+      <a href="/admin/users" class="font-label-bold text-xs uppercase hover:text-wok-amber transition-colors whitespace-nowrap">Users</a>
+      <a href="/" target="_blank" class="font-label-bold text-xs uppercase bg-white/10 px-2 py-1 rounded hover:bg-white/20 transition-colors whitespace-nowrap">View Site &nearr;</a>
+      <form action="/admin/logout" method="POST" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+        <button type="submit" class="font-label-bold text-xs uppercase text-flame-red hover:underline transition-colors whitespace-nowrap">Logout</button>
+      </form>
+    </div>
+  </div>
+</header>

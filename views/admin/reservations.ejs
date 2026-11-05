@@ -1,0 +1,75 @@
+<%- include('../partials/admin-header') %>
+<main class="max-w-7xl mx-auto px-gutter py-margin">
+<div class="flex justify-between items-center mb-8">
+<h1 class="font-headline-xl text-headline-xl text-primary">RESERVATIONS</h1>
+<div class="flex gap-2">
+  <a href="?filter=upcoming" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-primary <%= filter === 'upcoming' ? 'bg-primary text-white' : 'bg-white text-primary' %>">Upcoming</a>
+  <a href="?filter=today" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-primary <%= filter === 'today' ? 'bg-primary text-white' : 'bg-white text-primary' %>">Today</a>
+  <a href="?filter=all" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-primary <%= filter === 'all' ? 'bg-primary text-white' : 'bg-white text-primary' %>">All</a>
+  <a href="/admin/export/reservations" class="px-4 py-2 font-label-bold text-xs uppercase border-2 border-black bg-secondary-container text-white">EXPORT CSV</a>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-border-width border-primary bg-white">
+<thead class="bg-primary text-white">
+<tr class="font-label-bold">
+<th class="p-4 text-left">ID</th>
+<th class="p-4 text-left">Name</th>
+<th class="p-4 text-left">Email</th>
+<th class="p-4 text-left">Phone</th>
+<th class="p-4 text-left">Guests</th>
+<th class="p-4 text-left">Date/Time</th>
+<th class="p-4 text-left">Status</th>
+<th class="p-4 text-left">Actions</th>
+</tr>
+</thead>
+<tbody>
+<% if (reservations.length === 0) { %>
+<tr><td colspan="8" class="p-8 text-center font-body-lg text-on-surface-variant">No reservations found.</td></tr>
+<% } %>
+<% reservations.forEach(function(r) { %>
+<tr class="border-t-border-width border-primary">
+<td class="p-4 font-label-bold"><%= r.id %></td>
+<td class="p-4"><%= r.customer_name %></td>
+<td class="p-4"><%= r.customer_email %></td>
+<td class="p-4"><%= r.customer_phone %></td>
+<td class="p-4"><%= r.guest_count %></td>
+<td class="p-4"><%= formatPerthDateTime(r.reservation_datetime) %></td>
+<td class="p-4">
+<% if (r.status === 'pending') { %><span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2 py-1 font-label-bold text-xs border-2 border-primary"><%= r.status.toUpperCase() %></span><% } %>
+<% if (r.status === 'confirmed') { %><span class="bg-[#22c55e] text-white px-2 py-1 font-label-bold text-xs border-2 border-black"><%= r.status.toUpperCase() %></span><% } %>
+<% if (r.status === 'cancelled') { %><span class="bg-chilly-red text-white px-2 py-1 font-label-bold text-xs border-2 border-black"><%= r.status.toUpperCase() %></span><% } %>
+</td>
+<td class="p-4 flex gap-2">
+<% if (r.status === 'pending') { %>
+<form action="/admin/reservations/status/<%= r.id %>" method="POST">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<input type="hidden" name="status" value="confirmed"/>
+<input type="hidden" name="return_filter" value="<%= filter %>"/>
+<button type="submit" class="bg-[#22c55e] text-white px-3 py-1 font-label-bold text-xs border-2 border-black">CONFIRM</button>
+</form>
+<form action="/admin/reservations/status/<%= r.id %>" method="POST">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<input type="hidden" name="status" value="cancelled"/>
+<input type="hidden" name="return_filter" value="<%= filter %>"/>
+<button type="submit" class="bg-chilly-red text-white px-3 py-1 font-label-bold text-xs border-2 border-black">CANCEL</button>
+</form>
+<% } else { %>
+<span class="font-label-bold text-xs text-on-surface-variant uppercase">—</span>
+<% } %>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+</div>
+<% if (totalPages > 1) { %>
+<div class="flex justify-center items-center gap-2 mt-8">
+<% for (var i = 1; i <= totalPages; i++) { %>
+<a href="?filter=<%= filter %>&page=<%= i %>" class="px-4 py-2 font-label-bold text-xs border-2 border-primary <%= i === page ? 'bg-primary text-white' : 'bg-white text-primary' %>"><%= i %></a>
+<% } %>
+</div>
+<% } %>
+</main>
+</body>
+</html>

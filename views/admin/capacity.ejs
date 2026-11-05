@@ -1,0 +1,38 @@
+<%- include('../partials/admin-header') %>
+<main class="max-w-7xl mx-auto px-gutter py-margin">
+<div class="flex justify-between items-center mb-8">
+<h1 class="font-headline-xl text-headline-xl text-primary">CAPACITY SETTINGS</h1>
+</div>
+
+<form action="/admin/capacity" method="POST" class="bg-white border-border-width border-primary p-8 neo-shadow mb-8">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+<div class="flex items-end gap-4 mb-8">
+<div class="flex flex-col gap-1">
+<label class="font-label-bold text-xs uppercase">Date</label>
+<input type="date" name="date" value="<%= date %>" class="border-2 border-primary p-3 font-label-bold" onchange="window.location.href='/admin/capacity?date=' + this.value"/>
+</div>
+</div>
+
+<table class="w-full border-border-width border-primary mb-8">
+<thead class="bg-primary text-white">
+<tr class="font-label-bold">
+<th class="p-4 text-left">Time Slot</th>
+<th class="p-4 text-left">Max Attendees</th>
+</tr>
+</thead>
+<tbody>
+<% capacities.forEach(function(c) { %>
+<tr class="border-t-border-width border-primary">
+<td class="p-4 font-headline-md text-headline-md"><%= c.time_slot %></td>
+<td class="p-4">
+<input type="number" name="max_<%= c.time_slot.replace(':', '_') %>" value="<%= c.max_attendees %>" min="1" max="500" class="border-2 border-primary p-3 font-label-bold w-32"/>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+<button type="submit" class="bg-primary text-white px-8 py-4 font-headline-md border-2 border-black neo-shadow">SAVE CAPACITY</button>
+</form>
+</main>
+</body>
+</html>
