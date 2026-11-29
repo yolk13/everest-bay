@@ -14,7 +14,8 @@
 <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
 <div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Title</label><input name="title" class="border-2 border-primary p-3 font-label-bold" required/></div>
 <div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Price</label><input name="price" type="number" step="0.01" class="border-2 border-primary p-3 font-label-bold" required/></div>
-<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Meal Type</label><select name="meal_type" class="border-2 border-primary p-3 font-label-bold"><option value="breakfast">Breakfast</option><option value="main">Main Menu</option></select></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Menu Group</label><select name="menu_group" class="border-2 border-primary p-3 font-label-bold"><option value="breakfast">Breakfast</option><option value="lunch_dinner">Lunch &amp; Dinner</option><option value="coffee_drinks">Coffee, Tea &amp; Cold Drinks</option><option value="bar">Bar &amp; Drinks</option></select></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Category</label><input name="category" class="border-2 border-primary p-3 font-label-bold" placeholder="e.g. Entrées"/></div>
 <div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Sort Order</label><input name="sort_order" type="number" value="0" class="border-2 border-primary p-3 font-label-bold"/></div>
 <div class="md:col-span-2 flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Photo</label><input name="image" type="file" accept="image/*" class="border-2 border-primary p-3 font-label-bold"/></div>
 <div class="md:col-span-2 flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Description</label><textarea name="description" rows="2" class="border-2 border-primary p-3 font-label-bold"></textarea></div>
@@ -36,6 +37,7 @@
 <input type="text" id="menuSearch" placeholder="Search by title..." class="border-2 border-primary p-3 font-label-bold w-full md:w-1/3" oninput="filterMenu()"/>
 </div>
 <div class="overflow-x-auto">
+<% const groupLabelsAdmin = { breakfast: 'Breakfast', lunch_dinner: 'Lunch & Dinner', coffee_drinks: 'Coffee & Drinks', bar: 'Bar & Drinks' }; %>
 <table class="w-full border-border-width border-primary bg-white">
 <thead class="bg-primary text-white">
 <tr class="font-label-bold">
@@ -43,7 +45,7 @@
 <th class="p-3 text-left">Photo</th>
 <th class="p-3 text-left">Title</th>
 <th class="p-3 text-left">Price</th>
-<th class="p-3 text-left">Meal</th>
+<th class="p-3 text-left">Group</th>
 <th class="p-3 text-left">Status</th>
 <th class="p-3 text-left">Actions</th>
 </tr>
@@ -61,7 +63,7 @@
 </td>
 <td class="p-3"><%= item.title %></td>
 <td class="p-3">$<%= item.price.toFixed(2) %></td>
-<td class="p-3 uppercase"><%= item.meal_type === 'main' ? 'Main Menu' : 'Breakfast' %></td>
+<td class="p-3 uppercase"><%= groupLabelsAdmin[item.menu_group] || item.menu_group %><% if (item.category) { %><br><span class="text-xs normal-case text-gray-500"><%= item.category %></span><% } %></td>
 <td class="p-3"><% if (item.is_available) { %><span class="bg-[#22c55e] text-white px-2 py-1 font-label-bold text-xs">ACTIVE</span><% } else { %><span class="bg-chilly-red text-white px-2 py-1 font-label-bold text-xs">HIDDEN</span><% } %></td>
 <td class="p-3 flex gap-2">
 <button onclick="openEdit(<%= item.id %>)" class="bg-primary text-white px-3 py-1 font-label-bold text-xs border-2 border-black">EDIT</button>
@@ -95,7 +97,8 @@
 <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
 <div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Title</label><input name="title" class="border-2 border-primary p-3 font-label-bold" required/></div>
 <div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Price</label><input name="price" type="number" step="0.01" class="border-2 border-primary p-3 font-label-bold" required/></div>
-<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Meal Type</label><select name="meal_type" class="border-2 border-primary p-3 font-label-bold"><option value="breakfast">Breakfast</option><option value="main">Main Menu</option></select></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Menu Group</label><select name="menu_group" class="border-2 border-primary p-3 font-label-bold"><option value="breakfast">Breakfast</option><option value="lunch_dinner">Lunch &amp; Dinner</option><option value="coffee_drinks">Coffee, Tea &amp; Cold Drinks</option><option value="bar">Bar &amp; Drinks</option></select></div>
+<div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Category</label><input name="category" class="border-2 border-primary p-3 font-label-bold" placeholder="e.g. Entrées"/></div>
 <div class="flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Sort Order</label><input name="sort_order" type="number" value="0" class="border-2 border-primary p-3 font-label-bold"/></div>
 <div class="md:col-span-2 flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Photo</label><input name="image" type="file" accept="image/*" class="border-2 border-primary p-3 font-label-bold"/></div>
 <div class="md:col-span-2 flex flex-col gap-1"><label class="font-label-bold text-xs uppercase">Description</label><textarea name="description" rows="2" class="border-2 border-primary p-3 font-label-bold"></textarea></div>
@@ -124,7 +127,8 @@ function openEdit(id) {
   f.action = '/admin/menu/update/' + id;
   f.elements['title'].value = item.title;
   f.elements['price'].value = item.price;
-  f.elements['meal_type'].value = item.meal_type;
+  f.elements['menu_group'].value = item.menu_group;
+  f.elements['category'].value = item.category || '';
   f.elements['sort_order'].value = item.sort_order || 0;
   f.elements['description'].value = item.description || '';
   f.elements['is_best_seller'].checked = item.is_best_seller === 1;

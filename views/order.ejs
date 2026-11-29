@@ -91,9 +91,19 @@
           STREET-STYLE <span class="text-flame-red">WOK &amp; GRILL</span>
         </h1>
         <p class="font-body-md text-sm text-on-surface-variant mt-1">
-          Currently Serving: <strong class="text-primary uppercase"><%= mealLabel %></strong> &bull; Blistered Fresh in Jurien Bay
+          Currently Serving: <strong class="text-primary uppercase"><%= groupLabels[activeGroup] %></strong> &bull; Blistered Fresh in Jurien Bay
         </p>
       </div>
+    </div>
+
+    <!-- Menu Group Tabs -->
+    <% const orderGroupLabels = { breakfast: 'BREAKFAST', lunch_dinner: 'LUNCH & DINNER', coffee_drinks: 'COFFEE & DRINKS', bar: 'BAR & DRINKS' }; %>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <% menuGroups.forEach(function(group) { %>
+        <a href="/order?group=<%= group %>" class="text-center font-headline text-base lg:text-lg p-3 border-3 border-border-dark transition-all <%= activeGroup === group ? 'bg-primary text-white neo-shadow-sm' : 'bg-surface text-primary hover:bg-surface-muted' %>">
+          <%= orderGroupLabels[group] %>
+        </a>
+      <% }) %>
     </div>
 
     <!-- Category Filters -->
@@ -101,21 +111,17 @@
       <button class="bg-primary text-white border-2 border-border-dark px-6 py-2.5 font-headline text-lg neo-shadow-sm neo-active transition-all" data-category="all">
         ALL ITEMS
       </button>
-      <% if (activeMeal === 'breakfast') { %>
-        <button class="bg-surface text-primary border-2 border-border-dark px-6 py-2.5 font-headline text-lg hover:bg-surface-muted transition-all" data-category="breakfast">
-          BREAKFAST
+      <% categories.forEach(function(cat) { %>
+        <button class="bg-surface text-primary border-2 border-border-dark px-4 py-2.5 font-headline text-base hover:bg-surface-muted transition-all" data-category="<%= cat %>">
+          <%= cat.toUpperCase() %>
         </button>
-      <% } else { %>
-        <button class="bg-surface text-primary border-2 border-border-dark px-6 py-2.5 font-headline text-lg hover:bg-surface-muted transition-all" data-category="main">
-          MAIN MENU
-        </button>
-      <% } %>
+      <% }) %>
     </div>
 
     <!-- Dish Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6" id="order-items">
       <% items.forEach(function(item) { %>
-      <div class="bg-surface brutalist-border neo-shadow flex flex-col justify-between group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0px_0px_#111215] transition-all menu-item" data-category="<%= item.meal_type %>">
+      <div class="bg-surface brutalist-border neo-shadow flex flex-col justify-between group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0px_0px_#111215] transition-all menu-item" data-category="<%= item.category %>">
         <div>
           <!-- Dish Image Header -->
           <div class="aspect-[16/10] bg-surface-container-high border-b-border-width border-border-dark overflow-hidden relative">

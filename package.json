@@ -8,7 +8,9 @@
   },
   "scripts": {
     "start": "node server.js",
-    "seed": "node init-db.js"
+    "seed": "node init-db.js",
+    "db:generate": "node scripts/generate-menu-sql.js",
+    "db:update": "node scripts/apply-sql.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

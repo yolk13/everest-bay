@@ -4,12 +4,23 @@ const { perthHour, formatPerthDateTime } = require('../services/time');
 
 function index(req, res) {
     const hour = perthHour();
-    const activeMeal = menuModel.getActiveMealType(hour);
-    const items = menuModel.getByMealType(activeMeal);
-    const mealLabel = activeMeal === 'breakfast' ? 'Breakfast' : 'Main Menu';
+    const requestedGroup = req.query.group;
+    const activeGroup = menuModel.MENU_GROUPS.includes(requestedGroup)
+        ? requestedGroup
+        : menuModel.getActiveMenuGroup(hour);
+    const items = menuModel.getByMenuGroup(activeGroup);
+    const categories = menuModel.getCategories(activeGroup);
     const configuredFee = parseFloat(process.env.DELIVERY_FEE);
     const fee = Number.isFinite(configuredFee) && configuredFee >= 0 ? configuredFee : 5.50;
-    res.render('order', { items, activeMeal, mealLabel, deliveryFee: fee, currentPage: 'order' });
+    res.render('order', {
+        items,
+        categories,
+        activeGroup,
+        groupLabels: menuModel.MENU_GROUP_LABELS,
+        menuGroups: menuModel.MENU_GROUPS,
+        deliveryFee: fee,
+        currentPage: 'order'
+    });
 }
 
 function tracking(req, res) {

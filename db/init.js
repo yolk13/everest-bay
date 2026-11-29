@@ -44,7 +44,8 @@ function initSchema() {
             title TEXT NOT NULL,
             description TEXT,
             price REAL NOT NULL,
-            meal_type TEXT CHECK(meal_type IN ('breakfast', 'main')) NOT NULL,
+            menu_group TEXT CHECK(menu_group IN ('breakfast', 'lunch_dinner', 'coffee_drinks', 'bar')) NOT NULL,
+            category TEXT,
             is_best_seller INTEGER CHECK(is_best_seller IN (0, 1)) DEFAULT 0,
             is_available INTEGER CHECK(is_available IN (0, 1)) DEFAULT 1,
             image_url TEXT,
@@ -138,13 +139,20 @@ function initSchema() {
     db.run('CREATE INDEX IF NOT EXISTS idx_reservations_datetime ON reservations(reservation_datetime)');
     db.run('CREATE INDEX IF NOT EXISTS idx_reservations_email ON reservations(customer_email)');
     db.run('CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp)');
-    migrateMealTypes();
+    migrateMenuGroups();
 }
 
-function migrateMealTypes() {
-    const table = queryOne("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'menu_items'");
-    if (!table || !table.sql) return;
-    if (!table.sql.includes("'lunch'") && !table.sql.includes("'dinner'")) return;
+function migrateMenuGroups() {
+    const columns = queryAll("PRAGMA table_info(menu_items)");
+    if (!columns.length) return;
+    const names = columns.map(c => c.name);
+
+    if (names.includes('menu_group')) {
+        if (!names.includes('category')) {
+            db.run('ALTER TABLE menu_items ADD COLUMN category TEXT');
+        }
+        return;
+    }
 
     try {
         db.run('BEGIN TRANSACTION');
@@ -155,20 +163,23 @@ function migrateMealTypes() {
                 title TEXT NOT NULL,
                 description TEXT,
                 price REAL NOT NULL,
-                meal_type TEXT CHECK(meal_type IN ('breakfast', 'main')) NOT NULL,
+                menu_group TEXT CHECK(menu_group IN ('breakfast', 'lunch_dinner', 'coffee_drinks', 'bar')) NOT NULL,
+                category TEXT,
                 is_best_seller INTEGER CHECK(is_best_seller IN (0, 1)) DEFAULT 0,
                 is_available INTEGER CHECK(is_available IN (0, 1)) DEFAULT 1,
                 image_url TEXT,
                 sort_order INTEGER DEFAULT 0
             )
         `);
-        db.run(`
-            INSERT INTO menu_items_new (id, title, description, price, meal_type, is_best_seller, is_available, image_url, sort_order)
-            SELECT id, title, description, price,
-                CASE WHEN meal_type = 'breakfast' THEN 'breakfast' ELSE 'main' END,
-                is_best_seller, is_available, image_url, sort_order
-            FROM menu_items
-        `);
+        if (names.includes('meal_type')) {
+            db.run(`
+                INSERT INTO menu_items_new (id, title, description, price, menu_group, category, is_best_seller, is_available, image_url, sort_order)
+                SELECT id, title, description, price,
+                    CASE WHEN meal_type = 'breakfast' THEN 'breakfast' ELSE 'lunch_dinner' END,
+                    NULL, is_best_seller, is_available, image_url, sort_order
+                FROM menu_items
+            `);
+        }
         db.run('DROP TABLE menu_items');
         db.run('ALTER TABLE menu_items_new RENAME TO menu_items');
         db.run('COMMIT');
@@ -205,8 +216,13 @@ function run(sql, params = []) {
     return { lastInsertRowid: lastId, changes };
 }
 
+function exec(sqlText) {
+    db.exec(sqlText);
+    save();
+}
+
 function getDb() {
     return { queryAll, queryOne, run };
 }
 
-module.exports = { initDatabase, getDb };
+module.exports = { initDatabase, getDb, exec };

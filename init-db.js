@@ -24,29 +24,19 @@ async function seed() {
         console.log('Admin password reset for ' + adminUsername + ' from ADMIN_PASSWORD');
     }
 
-    const menuItems = [
-        { title: 'Everest Fiery Wok Noodles', description: 'Thick hand-pulled noodles tossed with Sichuan peppercorns, charred bok choy, and our secret 12-spice chili oil.', price: 22.00, meal_type: 'main', is_best_seller: 1, sort_order: 0, image_url: '/images/menu-everest-fiery-wok-noodles.jpg' },
-        { title: 'Sizzling Cumin Beef', description: 'Flash-fried tenderloin strips marinated in toasted cumin and dry-aged chili flakes.', price: 26.50, meal_type: 'main', is_best_seller: 1, sort_order: 1, image_url: '/images/menu-sizzling-cumin-beef.jpg' },
-        { title: 'Salt & Fire Calamari', description: 'Wok-tossed with five-spice sea salt, toasted garlic, and explosive bird\'s eye chili.', price: 19.00, meal_type: 'main', is_best_seller: 0, sort_order: 2, image_url: '/images/menu-salt-fire-calamari.jpg' },
-        { title: 'Iron-Pot Potstickers', description: '6pc Pork and ginger dumplings with a crispy lace crust and dark vinegar dip.', price: 14.50, meal_type: 'main', is_best_seller: 0, sort_order: 0, image_url: '/images/menu-iron-pot-potstickers.jpg' },
-        { title: 'Smokey Char Siu Wok', description: 'Cantonese BBQ pork, hand-pulled noodles, bok choy, and our secret wok-smoke reduction.', price: 24.00, meal_type: 'main', is_best_seller: 1, sort_order: 3, image_url: '/images/menu-smokey-char-siu-wok.jpg' },
-        { title: 'Firecracker Squid', description: 'Salt and pepper tossed squid, dried fire-chillies, spring onions, and citrus splash.', price: 18.00, meal_type: 'main', is_best_seller: 0, sort_order: 4, image_url: '/images/menu-firecracker-squid.jpg' },
-        { title: 'Honey Grill Box', description: 'Flame-grilled chicken skewers, jasmine rice, pickled slaw, and burnt honey soy glaze.', price: 28.00, meal_type: 'main', is_best_seller: 0, sort_order: 5, image_url: '/images/menu-honey-grill-box.jpg' },
-        { title: 'Mala Stir-Fry', description: 'Sichuan peppercorn, minced wagyu, thick egg noodles, and crispy chili oil numbing spice.', price: 22.00, meal_type: 'main', is_best_seller: 0, sort_order: 6, image_url: '/images/menu-mala-stir-fry.jpg' },
-        { title: 'Wok-Fired Breakfast Bowl', description: 'Scrambled eggs, wok-tossed vegetables, and your choice of protein with jasmine rice.', price: 16.00, meal_type: 'breakfast', is_best_seller: 0, sort_order: 0, image_url: '/images/menu-wok-breakfast-bowl.jpg' },
-        { title: 'Grilled Bánh Mì', description: 'Crispy pork belly, pickled daikon, fresh herbs, and sriracha aioli on a toasted baguette.', price: 18.50, meal_type: 'main', is_best_seller: 0, sort_order: 1, image_url: '/images/menu-grilled-banh-mi.jpg' },
-    ];
+    const menuItems = require('./db/menu-data');
 
-    for (const item of menuItems) {
-        const dup = db.queryOne('SELECT id, image_url FROM menu_items WHERE title = ?', [item.title]);
-        if (!dup) {
+    const existingMenu = db.queryOne('SELECT COUNT(*) as total FROM menu_items');
+    if (!existingMenu || existingMenu.total === 0) {
+        for (const item of menuItems) {
             db.run(
-                `INSERT INTO menu_items (title, description, price, meal_type, is_best_seller, is_available, image_url, sort_order) VALUES (?, ?, ?, ?, ?, 1, ?, ?)`,
-                [item.title, item.description, item.price, item.meal_type, item.is_best_seller, item.image_url, item.sort_order]
+                `INSERT INTO menu_items (title, description, price, menu_group, category, is_best_seller, is_available, image_url, sort_order) VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?)`,
+                [item.title, item.description, item.price, item.menu_group, item.category, item.is_best_seller, item.sort_order]
             );
-        } else if (!dup.image_url && item.image_url) {
-            db.run('UPDATE menu_items SET image_url = ? WHERE id = ?', [item.image_url, dup.id]);
         }
+        console.log(`Seeded ${menuItems.length} menu items.`);
+    } else {
+        console.log('Menu already has items; skipping menu seed. Run "npm run db:update" to replace it with the latest menu.');
     }
 
     const timeSlots = ['18:00', '19:30', '21:00'];

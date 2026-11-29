@@ -68,12 +68,12 @@ function menuManager(req, res) {
 
 function createMenuItem(req, res) {
     if (res.locals.validationErrors) return menuManager(req, res);
-    const { title, description, price, meal_type, is_best_seller, is_available, sort_order } = req.body;
+    const { title, description, price, menu_group, category, is_best_seller, is_available, sort_order } = req.body;
     let image_url = null;
     if (req.file) {
         image_url = '/uploads/menu/' + req.file.filename;
     }
-    menuModel.create({ title, description, price: parseFloat(price), meal_type, is_best_seller: is_best_seller !== undefined ? 1 : 0, is_available: is_available !== undefined ? 1 : 0, image_url, sort_order: parseInt(sort_order || 0) });
+    menuModel.create({ title, description, price: parseFloat(price), menu_group, category, is_best_seller: is_best_seller !== undefined ? 1 : 0, is_available: is_available !== undefined ? 1 : 0, image_url, sort_order: parseInt(sort_order || 0) });
     log(req, 'menu_create');
     req.session.flash = { type: 'success', message: 'Menu item created' };
     res.redirect('/admin/menu');
@@ -81,13 +81,13 @@ function createMenuItem(req, res) {
 
 function updateMenuItem(req, res) {
     if (res.locals.validationErrors) return menuManager(req, res);
-    const { title, description, price, meal_type, is_best_seller, is_available, sort_order } = req.body;
+    const { title, description, price, menu_group, category, is_best_seller, is_available, sort_order } = req.body;
     const existing = menuModel.getById(parseInt(req.params.id));
     let image_url = existing ? existing.image_url : null;
     if (req.file) {
         image_url = '/uploads/menu/' + req.file.filename;
     }
-    menuModel.update(parseInt(req.params.id), { title, description, price: parseFloat(price), meal_type, is_best_seller: is_best_seller !== undefined ? 1 : 0, is_available: is_available !== undefined ? 1 : 0, image_url, sort_order: parseInt(sort_order || 0) });
+    menuModel.update(parseInt(req.params.id), { title, description, price: parseFloat(price), menu_group, category, is_best_seller: is_best_seller !== undefined ? 1 : 0, is_available: is_available !== undefined ? 1 : 0, image_url, sort_order: parseInt(sort_order || 0) });
     log(req, 'menu_update');
     req.session.flash = { type: 'success', message: 'Menu item updated' };
     res.redirect('/admin/menu');

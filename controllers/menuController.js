@@ -3,16 +3,16 @@ const { perthHour } = require('../services/time');
 
 function index(req, res) {
     const hour = perthHour();
-    const activeMeal = menuModel.getActiveMealType(hour);
-    const breakfast = menuModel.getByMealType('breakfast');
-    const main = menuModel.getByMealType('main');
-    const mealLabel = activeMeal === 'breakfast' ? 'Breakfast' : 'Main Menu';
+    const activeGroup = menuModel.getActiveMenuGroup(hour);
+    const items = menuModel.getByMenuGroup(activeGroup);
+    const categories = menuModel.getCategories(activeGroup);
 
     res.render('menu', {
-        breakfast,
-        main,
-        activeMeal,
-        mealLabel,
+        items,
+        categories,
+        activeGroup,
+        menuGroups: menuModel.MENU_GROUPS,
+        groupLabels: menuModel.MENU_GROUP_LABELS,
         currentPage: 'menu'
     });
 }

@@ -12,13 +12,19 @@ function deliveryFee() {
 }
 
 router.get('/menu/active', (req, res) => {
-    const requestedHour = parseInt(req.query.time, 10);
-    const hour = Number.isInteger(requestedHour) && requestedHour >= 0 && requestedHour <= 23
-        ? requestedHour
-        : perthHour();
-    const mealType = menuModel.getActiveMealType(hour);
-    const items = menuModel.getByMealType(mealType);
-    res.json({ mealType, items });
+    const requestedGroup = req.query.group;
+    let menuGroup;
+    if (menuModel.MENU_GROUPS.includes(requestedGroup)) {
+        menuGroup = requestedGroup;
+    } else {
+        const requestedHour = parseInt(req.query.time, 10);
+        const hour = Number.isInteger(requestedHour) && requestedHour >= 0 && requestedHour <= 23
+            ? requestedHour
+            : perthHour();
+        menuGroup = menuModel.getActiveMenuGroup(hour);
+    }
+    const items = menuModel.getByMenuGroup(menuGroup);
+    res.json({ menuGroup, items });
 });
 
 router.get('/reservations/availability', reservationController.availability);

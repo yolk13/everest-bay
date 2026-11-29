@@ -29,7 +29,7 @@ function exportOrders(req, res) {
 
 function exportMenu(req, res) {
     const items = menuModel.getAll();
-    const fields = ['id', 'title', 'description', 'price', 'meal_type', 'is_best_seller', 'is_available', 'sort_order'];
+    const fields = ['id', 'title', 'description', 'price', 'menu_group', 'category', 'is_best_seller', 'is_available', 'sort_order'];
     const parser = new Parser({ fields });
     const csv = parser.parse(items);
     res.setHeader('Content-Type', 'text/csv');

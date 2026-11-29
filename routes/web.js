@@ -113,14 +113,16 @@ router.get('/admin/menu', requireStaff, adminController.menuManager);
 router.post('/admin/menu/create', adminCsrf, handleMulterError(menuUpload.single('image')), [
     body('title').trim().notEmpty().withMessage('Title is required'),
     body('price').isFloat({ min: 0.01 }).withMessage('Price must be positive'),
-    body('meal_type').isIn(['breakfast', 'main']).withMessage('Invalid meal type'),
+    body('menu_group').isIn(['breakfast', 'lunch_dinner', 'coffee_drinks', 'bar']).withMessage('Invalid menu group'),
+    body('category').optional({ nullable: true }).trim().isLength({ max: 100 }).withMessage('Category is too long'),
     body('sort_order').optional().isInt().withMessage('Sort order must be a number')
 ], handleValidation(adminController.createMenuItem));
 
 router.post('/admin/menu/update/:id', adminCsrf, handleMulterError(menuUpload.single('image')), [
     body('title').trim().notEmpty().withMessage('Title is required'),
     body('price').isFloat({ min: 0.01 }).withMessage('Price must be positive'),
-    body('meal_type').isIn(['breakfast', 'main']).withMessage('Invalid meal type'),
+    body('menu_group').isIn(['breakfast', 'lunch_dinner', 'coffee_drinks', 'bar']).withMessage('Invalid menu group'),
+    body('category').optional({ nullable: true }).trim().isLength({ max: 100 }).withMessage('Category is too long'),
     body('sort_order').optional().isInt().withMessage('Sort order must be a number')
 ], handleValidation(adminController.updateMenuItem));
 
