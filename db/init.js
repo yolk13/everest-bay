@@ -4,6 +4,9 @@ const path = require('path');
 
 const DB_PATH = path.join(__dirname, '..', 'everest-bay.db');
 const DB_TMP_PATH = DB_PATH + '.tmp';
+const MENU_UPDATE_VERSION = '2026-11-four-menu-import';
+const MENU_UPDATE_SQL_PATH = path.join(__dirname, '..', 'database-update.sql');
+const MENU_UPDATE_BACKUP_PATH = DB_PATH + '.bak-before-menu-import';
 let db = null;
 
 function save() {
@@ -13,7 +16,7 @@ function save() {
     fs.renameSync(DB_TMP_PATH, DB_PATH);
 }
 
-async function initDatabase() {
+async function initDatabase({ autoMigrate = true } = {}) {
     const SQL = await initSqlJs();
     if (fs.existsSync(DB_PATH)) {
         const buffer = fs.readFileSync(DB_PATH);
@@ -23,11 +26,20 @@ async function initDatabase() {
     }
     db.run('PRAGMA foreign_keys = ON');
     initSchema();
+    if (autoMigrate && applyMenuUpdate()) {
+        console.log('Applied menu update ' + MENU_UPDATE_VERSION);
+    }
     save();
     return db;
 }
 
 function initSchema() {
+    db.run(`
+        CREATE TABLE IF NOT EXISTS schema_migrations (
+            name TEXT PRIMARY KEY,
+            applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
     db.run(`
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -189,6 +201,29 @@ function migrateMenuGroups() {
     }
 }
 
+function hasMigration(name) {
+    return !!queryOne('SELECT name FROM schema_migrations WHERE name = ?', [name]);
+}
+
+function markMigration(name) {
+    db.run('INSERT OR IGNORE INTO schema_migrations (name) VALUES (?)', [name]);
+}
+
+function applyMenuUpdate(force = false) {
+    if (!force && hasMigration(MENU_UPDATE_VERSION)) return false;
+    if (!fs.existsSync(MENU_UPDATE_SQL_PATH)) {
+        console.warn('Menu update skipped: ' + MENU_UPDATE_SQL_PATH + ' not found');
+        return false;
+    }
+    if (fs.existsSync(DB_PATH) && !fs.existsSync(MENU_UPDATE_BACKUP_PATH)) {
+        fs.copyFileSync(DB_PATH, MENU_UPDATE_BACKUP_PATH);
+    }
+    db.exec(fs.readFileSync(MENU_UPDATE_SQL_PATH, 'utf8'));
+    markMigration(MENU_UPDATE_VERSION);
+    save();
+    return true;
+}
+
 function queryAll(sql, params = []) {
     const stmt = db.prepare(sql);
     if (params.length > 0) stmt.bind(params);
@@ -225,4 +260,4 @@ function getDb() {
     return { queryAll, queryOne, run };
 }
 
-module.exports = { initDatabase, getDb, exec };
+module.exports = { initDatabase, getDb, exec, applyMenuUpdate, MENU_UPDATE_VERSION };

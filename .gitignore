@@ -2,6 +2,7 @@
 node_modules/
 everest-bay.db
 everest-bay.db.tmp
+everest-bay.db.bak-*
 sessions/
 public/uploads/menu/*
 !public/uploads/menu/.gitkeep
