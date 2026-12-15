@@ -61,25 +61,23 @@
           CHOOSE TIME SLOT
         </h3>
         <p class="font-body-md text-xs text-on-surface-variant mb-4">
-          Standard dinner services run for 90 minutes. Select your seating:
+          Dinner services run for 90 minutes. Last seating is 8:00 PM (8:30 PM Friday &amp; Saturday). Closed Tuesdays.
         </p>
 
         <!-- Time Slot Chips -->
-        <input type="hidden" name="reservation_time" id="reservationTimeInput" value="18:00"/>
+        <input type="hidden" name="reservation_time" id="reservationTimeInput" value="<%= reservationSlots[0] %>"/>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="timeSlotChips">
-          <button type="button" onclick="selectTimeSlot('18:00', this)" class="time-slot-btn p-3.5 border-2 border-border-dark bg-primary text-white neo-shadow-sm font-label-bold text-xs uppercase flex flex-col items-center gap-1 transition-all">
-            <span class="text-base font-black">18:00</span>
-            <span class="text-[10px] opacity-80">Early Wok Seating</span>
+          <% const slotLabels = ['Early Dinner', 'Peak Dinner', 'Late Dinner']; %>
+          <% reservationSlots.forEach(function(slot, i) { %>
+          <button type="button" onclick="selectTimeSlot('<%= slot %>', this)" class="time-slot-btn p-3.5 border-2 border-border-dark <%= i === 0 ? 'bg-primary text-white neo-shadow-sm' : 'bg-surface-container-low text-primary hover:bg-surface-muted' %> font-label-bold text-xs uppercase flex flex-col items-center gap-1 transition-all">
+            <span class="text-base font-black"><%= slot %></span>
+            <span class="text-[10px] opacity-80"><%= slotLabels[i] || 'Dinner' %></span>
           </button>
-          <button type="button" onclick="selectTimeSlot('19:30', this)" class="time-slot-btn p-3.5 border-2 border-border-dark bg-surface-container-low text-primary hover:bg-surface-muted font-label-bold text-xs uppercase flex flex-col items-center gap-1 transition-all">
-            <span class="text-base font-black">19:30</span>
-            <span class="text-[10px] opacity-80">Peak Heat Dinner</span>
-          </button>
-          <button type="button" onclick="selectTimeSlot('21:00', this)" class="time-slot-btn p-3.5 border-2 border-border-dark bg-surface-container-low text-primary hover:bg-surface-muted font-label-bold text-xs uppercase flex flex-col items-center gap-1 transition-all">
-            <span class="text-base font-black">21:00</span>
-            <span class="text-[10px] opacity-80">Late Grill Service</span>
-          </button>
+          <% }); %>
         </div>
+
+        <!-- Closed Day Notice -->
+        <div id="closed-msg" class="font-label-bold text-xs uppercase p-3 border-2 border-border-dark mt-4 text-center hidden"></div>
 
         <!-- Live Availability Alert -->
         <div id="availability-msg" class="font-label-bold text-xs uppercase p-3 border-2 border-border-dark mt-4 text-center hidden"></div>
@@ -169,7 +167,10 @@ const dateInput = document.getElementById('reservationDate');
 const timeInput = document.getElementById('reservationTimeInput');
 const guestInput = document.getElementById('guestCountSelect');
 const availMsg = document.getElementById('availability-msg');
+const closedMsg = document.getElementById('closed-msg');
 const bookBtn = document.getElementById('bookBtn');
+const closedDays = <%- JSON.stringify(closedDays) %>;
+const dayNames = <%- JSON.stringify(dayNames) %>;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, function(ch) {
@@ -177,10 +178,17 @@ function escapeHtml(value) {
   });
 }
 
-// Set minimum date to today (Perth) and default value
+// Set minimum date to today (Perth) and default to the next open day
 const todayStr = '<%= todayISO %>';
 dateInput.min = todayStr;
-dateInput.value = todayStr;
+let defaultDate = todayStr;
+for (let i = 0; i < 7; i++) {
+  if (closedDays.indexOf(new Date(defaultDate + 'T12:00:00Z').getUTCDay()) === -1) break;
+  const d = new Date(defaultDate + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 1);
+  defaultDate = d.toISOString().slice(0, 10);
+}
+dateInput.value = defaultDate;
 
 function selectTimeSlot(slot, btn) {
   timeInput.value = slot;
@@ -191,7 +199,24 @@ function selectTimeSlot(slot, btn) {
   checkAvailability();
 }
 
+function updateClosedState() {
+  const date = dateInput.value;
+  if (!date) return false;
+  const dow = new Date(date + 'T12:00:00Z').getUTCDay();
+  if (closedDays.indexOf(dow) !== -1) {
+    closedMsg.textContent = 'We are closed on ' + dayNames[dow] + 's. Please choose another day.';
+    closedMsg.className = 'font-label-bold text-xs uppercase p-3 border-2 border-border-dark mt-4 text-center bg-flame-red text-white';
+    availMsg.classList.add('hidden');
+    bookBtn.disabled = true;
+    bookBtn.style.opacity = '0.5';
+    return true;
+  }
+  closedMsg.classList.add('hidden');
+  return false;
+}
+
 function checkAvailability() {
+  if (updateClosedState()) return;
   const date = dateInput.value;
   const time = timeInput.value;
   if (!date || !time) return;
@@ -203,6 +228,14 @@ function checkAvailability() {
   fetch('/api/v1/reservations/availability?date=' + encodeURIComponent(date) + '&time=' + encodeURIComponent(time))
     .then(r => r.json())
     .then(data => {
+      if (data.closed) {
+        closedMsg.textContent = data.message || 'We are closed on this day. Please choose another day.';
+        closedMsg.className = 'font-label-bold text-xs uppercase p-3 border-2 border-border-dark mt-4 text-center bg-flame-red text-white';
+        availMsg.classList.add('hidden');
+        bookBtn.disabled = true;
+        bookBtn.style.opacity = '0.5';
+        return;
+      }
       if (data.full) {
         availMsg.textContent = 'FULLY BOOKED — No tables remaining for this time slot. Please choose another date or time.';
         availMsg.className = 'font-label-bold text-xs uppercase p-3 border-2 border-border-dark mt-4 text-center bg-flame-red text-white';
@@ -235,6 +268,7 @@ document.addEventListener('DOMContentLoaded', checkAvailability);
 // Submit Reservation
 document.getElementById('reservationForm').addEventListener('submit', function(e) {
   e.preventDefault();
+  if (updateClosedState()) return;
   const form = this;
   const btn = bookBtn;
   const originalHTML = btn.innerHTML;

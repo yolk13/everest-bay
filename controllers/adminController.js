@@ -10,6 +10,7 @@ const auditModel = require('../models/audit');
 const contactModel = require('../models/contact');
 const emailService = require('../services/email');
 const { perthDateISO } = require('../services/time');
+const { RESERVATION_SLOTS } = require('../services/hours');
 
 function setFormErrors(res, errors) {
     res.locals.validationErrors = errors;
@@ -158,7 +159,7 @@ function reservationManagerStatus(req, res) {
 
 function capacityManager(req, res) {
     const date = req.query.date || perthDateISO();
-    const slots = ['18:00', '19:30', '21:00'];
+    const slots = RESERVATION_SLOTS;
     const capacities = slots.map(slot => {
         const cap = capacityModel.getCapacity(date, slot);
         return { time_slot: slot, max_attendees: cap ? cap.max_attendees : 20 };
@@ -172,7 +173,7 @@ function capacityManager(req, res) {
 function capacitySave(req, res) {
     if (res.locals.validationErrors) return capacityManager(req, res);
     const { date } = req.body;
-    const slots = ['18:00', '19:30', '21:00'];
+    const slots = RESERVATION_SLOTS;
     for (const slot of slots) {
         const key = 'max_' + slot.replace(':', '_');
         const val = parseInt(req.body[key]);

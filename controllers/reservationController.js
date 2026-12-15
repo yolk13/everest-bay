@@ -2,9 +2,16 @@ const reservationModel = require('../models/reservation');
 const capacityModel = require('../models/capacity');
 const { validationResult } = require('express-validator');
 const { parsePerthLocal, perthDateISO, perthTime } = require('../services/time');
+const hours = require('../services/hours');
 
 function index(req, res) {
-    res.render('reservations', { currentPage: 'reservations', todayISO: perthDateISO() });
+    res.render('reservations', {
+        currentPage: 'reservations',
+        todayISO: perthDateISO(),
+        reservationSlots: hours.RESERVATION_SLOTS,
+        closedDays: hours.CLOSED_DAYS,
+        dayNames: hours.DAY_NAMES
+    });
 }
 
 function create(req, res) {
@@ -24,9 +31,11 @@ function create(req, res) {
 
     const date = perthDateISO(dt);
     const time = perthTime(dt);
-    const hour = Number(time.slice(0, 2));
-    if (hour < 6 || hour > 22) {
-        return res.status(400).json({ success: false, errors: [{ msg: 'Reservations are available between 6:00am and 10:00pm' }] });
+    if (hours.isClosedDay(date)) {
+        return res.status(400).json({ success: false, errors: [{ msg: `We are closed on ${hours.dayName(date)}s. Please choose another day.` }] });
+    }
+    if (!hours.isReservable(date, time)) {
+        return res.status(400).json({ success: false, errors: [{ msg: `Reservations are available at ${hours.RESERVATION_SLOTS.join(', ')}.` }] });
     }
 
     const cap = capacityModel.getCapacity(date, time);
@@ -74,6 +83,12 @@ function availability(req, res) {
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
         return res.status(400).json({ success: false, message: 'Invalid date or time format' });
+    }
+    if (hours.isClosedDay(date)) {
+        return res.json({ max: 0, booked: 0, remaining: 0, full: true, closed: true, message: `Closed on ${hours.dayName(date)}s` });
+    }
+    if (!hours.isReservable(date, time)) {
+        return res.json({ max: 0, booked: 0, remaining: 0, full: true, closed: false, message: 'This time is outside reservation hours' });
     }
     const cap = capacityModel.getCapacity(date, time);
     const maxAttendees = cap ? cap.max_attendees : 20;

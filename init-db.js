@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { initDatabase, getDb } = require('./db/init');
 const { perthDateISO } = require('./services/time');
+const { RESERVATION_SLOTS } = require('./services/hours');
 
 async function seed() {
     await initDatabase();
@@ -39,14 +40,14 @@ async function seed() {
         console.log('Menu already has items; skipping menu seed. Run "npm run db:update" to replace it with the latest menu.');
     }
 
-    const timeSlots = ['18:00', '19:30', '21:00'];
+    const timeSlots = RESERVATION_SLOTS;
     const today = perthDateISO();
     for (let dayOffset = 0; dayOffset < 14; dayOffset++) {
         const date = new Date(Date.parse(today + 'T00:00:00Z') + dayOffset * 86400000).toISOString().slice(0, 10);
         for (const slot of timeSlots) {
             const existing = db.queryOne('SELECT id FROM reservation_capacity WHERE target_date = ? AND time_slot = ?', [date, slot]);
             if (!existing) {
-                const maxAttendees = slot === '19:30' ? 16 : 20;
+                const maxAttendees = slot === '18:30' ? 16 : 20;
                 db.run('INSERT INTO reservation_capacity (target_date, time_slot, max_attendees) VALUES (?, ?, ?)', [date, slot, maxAttendees]);
             }
         }
